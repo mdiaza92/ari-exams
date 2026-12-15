@@ -4,16 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ec4899">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Personal Social - Arelice 3 Años</title>
   <link rel="manifest" href="../manifest.json">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ec4899'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%92%96%3C/text%3E%3C/svg%3E">
   <style>
     :root { --primary: #ec4899; --accent: #f59e0b; --violet: #7c3aed; --emerald: #10b981; --text: #1e1b4b; }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
+    html, body { overscroll-behavior: contain; }
     body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(160deg, #fce7f3, #f3e8ff); color: var(--text); min-height: 100dvh; padding: max(12px, env(safe-area-inset-top)) 12px 24px; }
     .app { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     .topbar { background: #fff; border-radius: 24px; padding: 12px 16px; border: 4px solid #fbcfe8; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .btn-back { min-width: 80px; min-height: 80px; padding: 12px 18px; border-radius: 22px; background: #0284c7; color: #fff; text-decoration: none; font-size: 1.1rem; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-back { min-width: 84px; min-height: 84px; padding: 12px 18px; border-radius: 22px; background: #0284c7; color: #fff; text-decoration: none; font-size: 1.1rem; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
     .star-pill { min-height: 80px; min-width: 120px; padding: 10px 18px; border-radius: 22px; background: #fef3c7; border: 3px solid var(--accent); font-size: 1.5rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
     .btn-voice { min-width: 84px; min-height: 84px; border-radius: 22px; border: none; background: linear-gradient(135deg, var(--violet), var(--primary)); color: #fff; font-size: 2.2rem; cursor: pointer; }
     .stage { background: #fff; border-radius: 28px; border: 4px solid #fbcfe8; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
@@ -50,13 +53,23 @@
       { icon: '👋', q: 'Cuando llegamos al colegio saludamos con alegría.', opts: [{ e: '👋', t: '¡Hola!', ok: true }, { e: '🙈', t: 'Esconderse', ok: false }] },
       { icon: '🦷', q: 'Para cuidar nuestros dientes usamos el cepillo.', opts: [{ e: '🪥', t: 'Cepillo', ok: true }, { e: '🍬', t: 'Dulce', ok: false }] }
     ];
+    const STORAGE_KEY = 'ari_exams_Dic26_personal_social';
+    const TTL_MS = 10800000;
     let idx = 0;
+    let isFinished = false;
+    function saveProgress() { if (!isFinished && idx > 0) try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { idx }, expiresAt: Date.now() + TTL_MS })); } catch (_) {} }
+    function clearProgress() { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} }
+    function loadProgress() { try { const r = localStorage.getItem(STORAGE_KEY); if (!r) return null; const p = JSON.parse(r); if (!p || Date.now() >= p.expiresAt) { localStorage.removeItem(STORAGE_KEY); return null; } return p.state; } catch (_) { return null; } }
+    window.addEventListener('beforeunload', (e) => { if (idx > 0 && !isFinished) { e.preventDefault(); e.returnValue = ''; } });
+    document.querySelectorAll('a.btn-back[href="../index.html"]').forEach((l) => l.addEventListener('click', (e) => { if (idx > 0 && !isFinished && !window.confirm('¿Seguro que quieres salir del juego de Arelice?')) e.preventDefault(); }));
     function speak(t) { if ('speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-PE'; u.rate = 0.92; u.pitch = 1.18; speechSynthesis.speak(u); } }
     function tone(ok) { try { const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(); const g = c.createGain(); o.type = 'triangle'; o.frequency.value = ok ? 660 : 280; g.gain.setValueAtTime(0.14, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); } catch (_) {} }
     function render() {
       const stage = document.getElementById('stage');
       if (idx >= CHALLENGES.length) {
-        stage.innerHTML = `<div class="prompt-emoji">🎉💖⭐</div><h1 class="prompt-title">¡Bravo Arelice! Completaste Personal Social</h1><a href="../index.html" class="btn-back" style="background:#7c3aed;">🏠 Volver a la Agenda</a>`;
+        isFinished = true; clearProgress();
+        stage.innerHTML = `<div class="prompt-emoji">🎉💖⭐</div><h1 class="prompt-title">¡Bravo Arelice! Completaste Personal Social</h1><div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;"><a href="../index.html" class="btn-back" style="background:#7c3aed;">🏠 Volver a la Agenda</a><button type="button" id="btn-play-again" class="btn-back" style="background:#10b981;border:none;cursor:pointer;">🔄 Volver a jugar</button></div>`;
+        document.getElementById('btn-play-again').addEventListener('click', () => { clearProgress(); isFinished = true; location.reload(); });
         speak('¡Bravo Arelice! Completaste Personal Social.');
         return;
       }
@@ -68,7 +81,7 @@
         b.type = 'button'; b.className = 'opt-btn';
         b.innerHTML = `<span aria-hidden="true">${o.e}</span><span class="lbl">${o.t}</span>`;
         b.addEventListener('click', () => {
-          if (o.ok) { b.classList.add('ok'); tone(true); navigator.vibrate?.(40); idx++; document.getElementById('stars').textContent = idx; speak('¡Excelente!'); setTimeout(render, 850); }
+          if (o.ok) { b.classList.add('ok'); tone(true); navigator.vibrate?.(40); idx++; document.getElementById('stars').textContent = idx; saveProgress(); speak('¡Excelente!'); setTimeout(render, 850); }
           else { b.classList.add('try'); tone(false); speak('Prueba con la otra opción.'); }
         });
         grid.appendChild(b);
@@ -76,6 +89,8 @@
       speak(ch.q);
     }
     document.getElementById('btn-voice').addEventListener('click', () => { if (idx < CHALLENGES.length) speak(CHALLENGES[idx].q); });
+    const restored = loadProgress();
+    if (restored && typeof restored.idx === 'number' && restored.idx < CHALLENGES.length) { idx = restored.idx; document.getElementById('stars').textContent = idx; }
     render();
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
   </script>

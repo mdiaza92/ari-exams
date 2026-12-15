@@ -10,9 +10,18 @@ Reglas obligatorias aplicables automáticamente a cualquier tarea dentro de este
 - **Personajes:** **Rumi (HUNTR/X)** y **Paw Patrol** mediante SVG inline propios y emojis grandes de `3em` a `5em`.
 - **Paleta de alto contraste:** `#7c3aed` (violeta), `#ec4899` (magenta), `#f59e0b` (ámbar), `#0284c7` (azul cielo), `#10b981` (verde esmeralda).
 
-## 3. Ergonomía Táctil y Accesibilidad
-- Todo botón, ficha o zona interactiva debe medir mínimo `80x80 px` con bordes redondeados (`border-radius >= 20px`).
-- `touch-action: none` obligatorio en zonas de arrastre y trazo `<canvas>`.
+## 3. Ergonomía Táctil, Tablet-First y Accesibilidad
+- **Ergonomía Tablet-First (Portrait `768x1024` y Landscape `1024x768` / `1280x800`):**
+  - Diseño fluido adaptable a rotación vertical y horizontal (`min-height: 100dvh`, contenedores flex/grid adaptativos sin scroll horizontal ni corte vertical de los `<canvas>`).
+  - Bloqueo de gestos accidentales de tablet: `-webkit-touch-callout: none`, `user-select: none`, `overscroll-behavior: contain` (evita pull-to-refresh accidental en pizarras) y `touch-action: none` obligatorio en zonas de arrastre y trazo `<canvas>`.
+  - Targets táctiles amplios (`>= 84x84 px`) con bordes redondeados (`border-radius >= 20px`) y separación mínima (`gap >= 12px`) pensados para dedos pequeños en pantalla táctil.
+- **Protección Anti-Toques Accidentales:**
+  - Prohibido incluir botones de reinicio global del examen durante los retos activos (solo permitir limpiar un `<canvas>` individual de trazo y mostrar el botón global *"Volver a jugar"* únicamente en la pantalla final de celebración).
+  - Mientras exista al menos 1 reto/misión completada y el juego no haya finalizado (`completedCount > 0 && !isFinished`), activar `window.addEventListener('beforeunload', ...)` para bloquear recargas/cierres accidentales e interceptar el clic en `Volver a la Agenda` (`../index.html`) pidiendo `confirm('¿Seguro que quieres salir del juego de Arelice?')`.
+- **Ciclo de Estado Limpio y TTL de 3 Horas (`localStorage`):**
+  - Persistir el avance parcial en `localStorage` bajo clave única por archivo (ej. `ari_exams_Dic26_matematica`) con estructura `{ state, expiresAt: Date.now() + 10800000 }`.
+  - Al cargar la página, verificar si existe estado vigente (`Date.now() < expiresAt`) y restaurar estrellas/retos completados; si expiró, eliminarlo.
+  - Al llegar a la pantalla final de celebración, ejecutar `localStorage.removeItem(STORAGE_KEY)` automáticamente y desactivar el bloqueo `beforeunload` para que el siguiente intento inicie limpio desde cero.
 - Soporte obligatorio para `@media (prefers-reduced-motion: reduce)` (y `@media (prefers-reduced-motion: no-preference)` para animaciones decorativas).
 - Uso de `<dialog>` nativo con `showModal()` y `overscroll-behavior: contain` en `dialog:modal` y `dialog::backdrop` para modales.
 

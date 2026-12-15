@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#7c3aed">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Matemática - Arelice 3 Años</title>
   <link rel="manifest" href="../manifest.json">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c3aed'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
@@ -23,6 +25,12 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    html, body {
+      overscroll-behavior: contain;
     }
 
     body {
@@ -58,8 +66,8 @@
     }
 
     .btn-back {
-      min-width: 80px;
-      min-height: 80px;
+      min-width: 84px;
+      min-height: 84px;
       padding: 12px 18px;
       border-radius: 22px;
       background: var(--sky);
@@ -123,7 +131,7 @@
     .mission-dock {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       justify-content: center;
     }
 
@@ -688,6 +696,17 @@
       font-size: 3.4rem;
     }
 
+    @media (orientation: landscape) and (max-height: 850px) {
+      .app { gap: 10px; }
+      .topbar { padding: 8px 14px; }
+      .stage { padding: 14px; min-height: 0; gap: 12px; }
+      .mission-header { padding: 8px 14px; }
+      .draw-canvas { height: 190px; }
+      .mini-canvas { height: 76px; }
+      .pizarra-canvas { height: 220px; }
+      .bar-cell { min-height: 40px; }
+    }
+
     @media (prefers-reduced-motion: no-preference) {
       .celebration.active .confetti-row {
         animation: popBounce 1.4s ease-in-out infinite;
@@ -832,6 +851,9 @@
           <span aria-hidden="true">🏠</span>
           <span>Volver a la Agenda</span>
         </a>
+        <button type="button" id="btn-play-again" class="btn-action btn-confirm" style="padding:14px 24px; font-size:1.3rem;">
+          🔄 Volver a jugar
+        </button>
       </div>
     </section>
   </main>
@@ -879,8 +901,61 @@
       } catch (_) {}
     }
 
+    const STORAGE_KEY = 'ari_exams_Dic26_matematica';
+    const TTL_MS = 10800000; // 3 horas
     const completedMissions = new Set();
     let currentMission = 1;
+    let isFinished = false;
+
+    function saveProgress() {
+      if (isFinished || completedMissions.size === 0) return;
+      try {
+        const payload = {
+          state: {
+            completedMissions: [...completedMissions],
+            currentMission
+          },
+          expiresAt: Date.now() + TTL_MS
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function clearProgress() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.expiresAt !== 'number' || Date.now() >= parsed.expiresAt) {
+          localStorage.removeItem(STORAGE_KEY);
+          return null;
+        }
+        return parsed.state || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (completedMissions.size > 0 && !isFinished) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    document.querySelectorAll('a.btn-back[href="../index.html"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (completedMissions.size > 0 && !isFinished) {
+          if (!window.confirm('¿Seguro que quieres salir del juego de Arelice?')) {
+            e.preventDefault();
+          }
+        }
+      });
+    });
 
     const MISSION_PROMPTS = {
       1: 'Misión uno: el gusano numérico. Toca o arrastra los números que faltan del uno al diez.',
@@ -900,9 +975,13 @@
         navigator.vibrate?.([60, 40, 80]);
       }
       if (completedMissions.size === 5) {
+        isFinished = true;
+        clearProgress();
         document.querySelectorAll('.mission-panel').forEach((p) => p.classList.remove('active'));
         document.getElementById('celebration').classList.add('active');
         speak('¡Bravo Arelice! ¡Completaste todas las misiones de Matemática!');
+      } else {
+        saveProgress();
       }
     }
 
@@ -1408,6 +1487,22 @@
     renderMission2();
     renderMission3();
     renderMission5();
+
+    const restored = loadProgress();
+    if (restored && Array.isArray(restored.completedMissions)) {
+      restored.completedMissions.forEach((m) => {
+        completedMissions.add(m);
+        const btn = document.querySelector(`.dock-btn[data-mission="${m}"]`);
+        if (btn) btn.classList.add('done');
+      });
+      document.getElementById('star-count').textContent = completedMissions.size;
+    }
+
+    document.getElementById('btn-play-again')?.addEventListener('click', () => {
+      clearProgress();
+      isFinished = true;
+      window.location.reload();
+    });
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
