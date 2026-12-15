@@ -1,8 +1,9 @@
-const CACHE_NAME = 'ari-exams-cache-v12';
+const CACHE_NAME = 'ari-exams-cache-v13';
 
 const ASSETS = [
   './index.html',
   './manifest.json',
+  './version.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './Dic26/religion_inicial.html',
@@ -46,6 +47,11 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.endsWith('version.json')) {
+    event.respondWith(fetch(event.request, { cache: 'no-store' }));
+    return;
+  }
 
   const isHtmlOrNav =
     event.request.mode === 'navigate' ||

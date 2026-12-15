@@ -46,6 +46,7 @@
       <a href="../index.html" class="btn-back"><span aria-hidden="true">🏠</span><span>Volver a la Agenda</span></a>
       <div style="display:flex; align-items:center; gap:10px;">
         <div class="star-pill" aria-live="polite">⭐ <span id="stars">0</span> / 6</div>
+        <button type="button" id="btn-dad-refresh" title="Toca 2 veces rápido para actualizar" aria-label="Versión de la app, toca dos veces para actualizar" style="min-width:52px; min-height:48px; padding:6px 10px; border-radius:14px; border:2px solid #c4b5fd; background:#f5f3ff; color:#5b21b6; font-size:0.85rem; font-weight:800; cursor:pointer;">v...</button>
         <button type="button" id="btn-voice" class="btn-voice" aria-label="Escuchar pregunta">🔊</button>
       </div>
     </header>
@@ -161,6 +162,22 @@
         }).catch(() => {});
       });
     }
+    (function setupDynamicVersioning() {
+      const btn = document.getElementById('btn-dad-refresh');
+      let currentVer = '', tapTimer = null, tapCount = 0, updating = false;
+      async function fetchLatestVersion() { const res = await fetch('../version.json?t=' + Date.now(), { cache: 'no-store' }); return res.ok ? ((await res.json()).version || '') : ''; }
+      async function forceHardUpdate() {
+        if (updating) return; updating = true; if (btn) btn.textContent = 'Actualizando...'; let latest = currentVer;
+        try {
+          const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k)));
+          if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map((r) => r.unregister())); }
+          latest = await fetchLatestVersion() || latest; if (latest) localStorage.setItem('ari_app_version', latest);
+        } catch (_) {}
+        window.location.replace(window.location.pathname + '?v=' + encodeURIComponent(latest || 'latest') + '&t=' + Date.now());
+      }
+      fetchLatestVersion().then((ver) => { if (!ver) return; currentVer = ver; if (btn) btn.textContent = ver; const stored = localStorage.getItem('ari_app_version'); if (stored && stored !== ver) { localStorage.setItem('ari_app_version', ver); if (idx === 0 || isFinished) forceHardUpdate(); } else if (!stored) localStorage.setItem('ari_app_version', ver); }).catch(() => { if (btn) btn.textContent = localStorage.getItem('ari_app_version') || 'v?'; });
+      btn?.addEventListener('click', () => { if (updating) return; tapCount++; if (tapCount === 1) { btn.textContent = (currentVer || 'v?') + ' • 1/2'; tapTimer = setTimeout(() => { tapCount = 0; if (!updating) btn.textContent = currentVer || 'v?'; }, 800); } else if (tapCount >= 2) { clearTimeout(tapTimer); tapCount = 0; forceHardUpdate(); } });
+    })();
   </script>
 </body>
 </html>

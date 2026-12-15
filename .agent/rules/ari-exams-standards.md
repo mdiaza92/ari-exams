@@ -54,7 +54,8 @@ Reglas obligatorias aplicables automáticamente a cualquier tarea dentro de este
   - `../manifest.json`
   - Registro de `../sw.js` con `{ scope: '../' }`
 - Cada vez que se agregue o modifique un HTML, actualizar `index.html` y añadir el archivo al arreglo `ASSETS` de `sw.js` incrementando `CACHE_NAME`.
-- **Auto-actualización transparente PWA (`standalone`):**
+- **Auto-actualización transparente PWA (`standalone`) y Versionamiento Único:**
+  - Todo cambio publicado en `ari-exams` debe actualizar simultáneamente `version.json` (`"version": "vXX"`), `CACHE_NAME` en `sw.js` (`'ari-exams-cache-vXX'`), e incluir `./version.json` en `ASSETS` con estrategia **Network-Only** (`fetch(req, { cache: 'no-store' })`) en `sw.js`.
   - Estrategia **Network-First** (`fetch(req, { cache: 'no-store' })`) obligatoria en `sw.js` para navegación y archivos `.html`, y **Stale-While-Revalidate** para iconos PNG y `manifest.json`.
-  - Registrar `sw.js` siempre con `updateViaCache: 'none'` (ej. `{ scope: './', updateViaCache: 'none' }` o `{ scope: '../', updateViaCache: 'none' }`), guardar `registration` y ejecutar `registration.update()` al cargar y cada vez que `document.visibilityState === 'visible'`.
-  - Escuchar `navigator.serviceWorker.addEventListener('controllerchange', ...)` con bandera `refreshing = false` para recargar automáticamente (`window.location.reload()`) solo cuando no haya un reto activo con progreso sin terminar (o inmediatamente en `index.html`).
+  - Registrar `sw.js` siempre con `updateViaCache: 'none'`, guardar `registration` y ejecutar `registration.update()` al cargar y en `visibilitychange`.
+  - El badge `#btn-dad-refresh` debe leer dinámicamente `version.json` (`cache: 'no-store'`) sin hardcodear la versión, comparar con `localStorage.getItem('ari_app_version')` y soportar doble toque (`< 800 ms`) para limpiar todas las cachés, desregistrar SWs y recargar con `?v=<version>&t=<timestamp>`.
