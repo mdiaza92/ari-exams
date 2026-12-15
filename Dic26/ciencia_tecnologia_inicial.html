@@ -10,100 +10,589 @@
   <link rel="manifest" href="../manifest.json">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310b981'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%A6%8B%3C/text%3E%3C/svg%3E">
   <style>
-    :root { --primary: #10b981; --accent: #f59e0b; --violet: #7c3aed; --text: #1e1b4b; }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
-    html, body { overscroll-behavior: contain; }
-    body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(160deg, #d1fae5, #e0f2fe); color: var(--text); min-height: 100dvh; padding: max(12px, env(safe-area-inset-top)) 12px 24px; }
-    .app { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .topbar { background: #fff; border-radius: 24px; padding: 12px 16px; border: 4px solid #a7f3d0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .btn-back { min-width: 84px; min-height: 84px; padding: 12px 18px; border-radius: 22px; background: #0284c7; color: #fff; text-decoration: none; font-size: 1.1rem; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
-    .star-pill { min-height: 80px; min-width: 120px; padding: 10px 18px; border-radius: 22px; background: #fef3c7; border: 3px solid var(--accent); font-size: 1.5rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-    .btn-voice { min-width: 84px; min-height: 84px; border-radius: 22px; border: none; background: linear-gradient(135deg, var(--violet), #10b981); color: #fff; font-size: 2.2rem; cursor: pointer; }
-    .stage { background: #fff; border-radius: 28px; border: 4px solid #a7f3d0; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
-    .prompt-emoji { font-size: 4.5rem; line-height: 1; }
-    .prompt-title { margin: 0; font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 900; color: #047857; }
-    .options-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; width: 100%; }
-    .opt-btn { min-width: 150px; min-height: 130px; padding: 16px; border-radius: 24px; border: 4px solid #cbd5e1; background: #f8fafc; font-size: 3.4rem; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-    .opt-btn span.lbl { font-size: 1.15rem; font-weight: 800; color: var(--text); }
-    .opt-btn.ok { background: #d1fae5; border-color: var(--primary); }
-    .opt-btn.try { background: #fee2e2; border-color: #ef4444; }
-    @media (prefers-reduced-motion: no-preference) {
-      .prompt-emoji { animation: gentleFloat 2.4s ease-in-out infinite; }
-      @keyframes gentleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-      .hint-glow, .hint-pulse { animation: hintPulse 0.9s ease-in-out 2; }
-      @keyframes hintPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } 50% { box-shadow: 0 0 0 8px rgba(245,158,11,0.55); } }
+    :root {
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --violet: #7c3aed;
+      --violet-dark: #5b21b6;
+      --pink: #ec4899;
+      --amber: #f59e0b;
+      --sky: #0284c7;
+      --text: #1e1b4b;
+      --radius: 24px;
     }
-    @media (prefers-reduced-motion: reduce) { .hint-glow, .hint-pulse { outline: 5px solid #f59e0b; } }
-    #start-overlay { position:fixed; inset:0; z-index:9500; background:rgba(30,27,75,0.86); display:flex; align-items:center; justify-content:center; padding:20px; }
-    #start-overlay.hidden { display:none; }
-    #btn-start-play { min-width:260px; min-height:110px; padding:20px 30px; border-radius:28px; border:5px solid #fde047; background:linear-gradient(135deg,#7c3aed,#ec4899); color:#fff; font-size:1.5rem; font-weight:900; cursor:pointer; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    html, body {
+      overscroll-behavior: contain;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #d1fae5 0%, #e0f2fe 55%, #f3e8ff 100%);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-wrap: break-word;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      background: #ffffff;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      border: 4px solid #a7f3d0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.14);
+    }
+
+    .btn-back {
+      min-width: 84px;
+      min-height: 84px;
+      padding: 12px 18px;
+      border-radius: 22px;
+      background: var(--sky);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 5px 0 #0369a1;
+    }
+
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mascot-mini { display: flex; align-items: center; gap: 6px; }
+
+    .star-pill {
+      min-height: 80px;
+      min-width: 120px;
+      padding: 10px 18px;
+      border-radius: 22px;
+      background: #fef3c7;
+      border: 3px solid var(--amber);
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #92400e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-voice-main {
+      min-width: 84px;
+      min-height: 84px;
+      border-radius: 22px;
+      border: 4px solid #ffffff;
+      background: linear-gradient(135deg, var(--violet), var(--emerald));
+      color: #ffffff;
+      font-size: 2.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 0 var(--violet-dark);
+    }
+
+    .mission-dock {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .dock-btn {
+      position: relative;
+      min-width: 96px;
+      min-height: 84px;
+      padding: 10px 14px;
+      border-radius: 22px;
+      border: 4px solid #a7f3d0;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 5px 0 #cbd5e1;
+    }
+
+    .dock-btn .dock-icon { font-size: 2rem; line-height: 1; }
+    .dock-btn.active { background: linear-gradient(135deg, var(--emerald), var(--sky)); color: #ffffff; border-color: #fde047; box-shadow: 0 5px 0 var(--emerald-dark); }
+    .dock-btn.done { background: #d1fae5; border-color: var(--emerald); color: #065f46; }
+    .dock-btn.locked { opacity: 0.55; cursor: not-allowed; }
+    .dock-lock { position: absolute; top: 4px; right: 6px; font-size: 0.95rem; line-height: 1; }
+
+    .stage {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 28px;
+      border: 4px solid #a7f3d0;
+      padding: 18px;
+      box-shadow: 0 12px 28px rgba(30, 27, 75, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mission-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #ecfdf5;
+      padding: 12px 16px;
+      border-radius: 20px;
+      border: 3px solid #a7f3d0;
+    }
+
+    .mission-title {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+      font-weight: 900;
+      color: var(--emerald-dark);
+    }
+
+    .q-progress {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 3px solid #6ee7b7;
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+
+    .prompt-banner {
+      background: #f5f3ff;
+      border: 3px solid #ddd6fe;
+      border-radius: 20px;
+      padding: 12px 16px;
+      text-align: center;
+      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+      font-weight: 900;
+      color: var(--violet-dark);
+    }
+
+    .cards-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .tile-btn {
+      min-width: 148px;
+      min-height: 132px;
+      padding: 14px;
+      border-radius: 24px;
+      border: 4px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 0 #cbd5e1;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .tile-btn:active { transform: translateY(3px); }
+    .tile-btn .big-emoji { font-size: 3.4rem; line-height: 1; }
+    .tile-btn .tile-lbl { font-size: 1.05rem; font-weight: 900; color: var(--text); text-align: center; }
+    .tile-btn.ok { background: #d1fae5; border-color: var(--emerald); box-shadow: 0 6px 0 #047857; }
+    .tile-btn.lit-electric { background: #fef08a; border-color: var(--amber); box-shadow: 0 0 0 5px #fde047; }
+    .tile-btn.warn { background: #fee2e2; border-color: #ef4444; }
+    .tile-btn.used { opacity: 0.45; pointer-events: none; }
+
+    /* Mochila de emergencia */
+    .backpack-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: #eff6ff;
+      border: 4px dashed var(--sky);
+      border-radius: 24px;
+    }
+    .backpack-icon { font-size: 4.2rem; line-height: 1; }
+    .packed-items { display: flex; gap: 10px; min-height: 44px; font-size: 2.2rem; }
+
+    /* Pecera Flota o se Hunde */
+    .tank-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #f0f9ff;
+      border: 4px solid #38bdf8;
+      border-radius: 26px;
+      padding: 14px;
+    }
+    .tank-surface {
+      min-height: 92px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      border: 3px dashed #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 8px;
+      font-size: 2.8rem;
+    }
+    .tank-bottom {
+      min-height: 92px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 8px;
+      font-size: 2.8rem;
+    }
+
+    /* Ciclo del agua & Día/Noche */
+    .cycle-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+    .cycle-slot {
+      min-width: 150px;
+      min-height: 118px;
+      border-radius: 22px;
+      border: 4px dashed var(--sky);
+      background: #f0f9ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      padding: 10px;
+    }
+    .cycle-slot.filled { border-style: solid; border-color: var(--emerald); background: #d1fae5; }
+
+    .sky-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .sky-zone {
+      min-height: 150px;
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      border: 4px solid #ffffff;
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+    .sky-day { background: linear-gradient(160deg, #7dd3fc, #fef08a); color: #1e1b4b; }
+    .sky-night { background: linear-gradient(160deg, #1e1b4b, #4c1d95); color: #fef08a; }
+
+    .celebration {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding: 24px;
+      background: linear-gradient(135deg, #fef08a 0%, #a7f3d0 50%, #ddd6fe 100%);
+      border-radius: 28px;
+      border: 5px solid var(--amber);
+    }
+    .celebration.active { display: flex; }
+
+    #fireworks-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+    #reduced-motion-badge {
+      display: none; position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 9999;
+      background: linear-gradient(135deg, #fde047, #f59e0b); color: #1e1b4b; border: 4px solid #ffffff;
+      border-radius: 999px; padding: 12px 26px; font-size: 1.5rem; font-weight: 900; pointer-events: none;
+    }
+
+    #start-overlay {
+      position: fixed; inset: 0; z-index: 9500;
+      background: rgba(30, 27, 75, 0.86);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    #start-overlay.hidden { display: none; }
+    #btn-start-play {
+      min-width: 260px; min-height: 110px; padding: 20px 30px;
+      border-radius: 28px; border: 5px solid #fde047;
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      color: #ffffff; font-size: clamp(1.3rem, 3.5vw, 1.9rem); font-weight: 900;
+      cursor: pointer; box-shadow: 0 10px 0 #047857; text-align: center;
+    }
+
+    @media (orientation: landscape) and (max-height: 850px) {
+      .app { gap: 10px; }
+      .topbar { padding: 8px 14px; }
+      .stage { padding: 12px; gap: 12px; }
+      .tile-btn { min-width: 132px; min-height: 112px; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hint-pulse { animation: hintPulse 0.9s ease-in-out 2; }
+      @keyframes hintPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } 50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.55); } }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hint-pulse { outline: 5px solid #f59e0b; }
+    }
   </style>
 </head>
 <body>
-  <div id="start-overlay"><button type="button" id="btn-start-play">▶️ ¡JUGAR CON RUMI Y PAW PATROL!</button></div>
+  <div id="start-overlay" role="region" aria-label="Iniciar juego">
+    <button type="button" id="btn-start-play">▶️ ¡JUGAR CON RUMI Y PAW PATROL!</button>
+  </div>
+
   <main class="app">
     <header class="topbar">
       <a href="../index.html" class="btn-back"><span aria-hidden="true">🏠</span><span>Volver a la Agenda</span></a>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <div class="star-pill" aria-live="polite">⭐ <span id="stars">0</span> / 6</div>
-        <button type="button" id="btn-dad-refresh" title="Toca 2 veces rápido para actualizar" aria-label="Versión de la app, toca dos veces para actualizar" style="min-width:52px; min-height:48px; padding:6px 10px; border-radius:14px; border:2px solid #c4b5fd; background:#f5f3ff; color:#5b21b6; font-size:0.85rem; font-weight:800; cursor:pointer;">v...</button>
-        <button type="button" id="btn-voice" class="btn-voice" aria-label="Escuchar pregunta">🔊</button>
+      <div class="topbar-center">
+        <div class="mascot-mini" aria-hidden="true">
+          <svg width="56" height="56" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fde047" stroke="#7c3aed" stroke-width="4"/><path d="M24 58 C24 28, 76 28, 76 58 L78 82 L22 82 Z" fill="#6d28d9"/><circle cx="50" cy="52" r="22" fill="#fed7aa"/><circle cx="42" cy="52" r="3.5" fill="#1e1b4b"/><circle cx="58" cy="52" r="3.5" fill="#1e1b4b"/><path d="M43 61 Q50 67 57 61" fill="none" stroke="#be185d" stroke-width="3" stroke-linecap="round"/></svg>
+          <svg width="52" height="52" viewBox="0 0 100 100"><path d="M50 8 L86 22 V52 C86 73 68 88 50 94 C32 88 14 73 14 52 V22 Z" fill="#0284c7" stroke="#fde047" stroke-width="5"/><ellipse cx="50" cy="60" rx="15" ry="12" fill="#fde047"/><circle cx="34" cy="42" r="6" fill="#fde047"/><circle cx="45" cy="34" r="6" fill="#fde047"/><circle cx="56" cy="34" r="6" fill="#fde047"/><circle cx="66" cy="42" r="6" fill="#fde047"/></svg>
+        </div>
+        <div class="star-pill" aria-live="polite"><span aria-hidden="true">⭐</span><span id="star-count">0</span> / 4</div>
+        <button type="button" id="btn-dad-refresh" title="Toca 2 veces rápido para actualizar" aria-label="Versión de la app, toca dos veces para actualizar" style="min-width:52px; min-height:48px; padding:6px 10px; border-radius:14px; border:2px solid #6ee7b7; background:#ecfdf5; color:#047857; font-size:0.85rem; font-weight:800; cursor:pointer;">v...</button>
+        <button type="button" id="btn-voice-main" class="btn-voice-main" aria-label="Escuchar consigna"><span aria-hidden="true">🔊</span></button>
       </div>
     </header>
-    <section id="stage" class="stage"></section>
+
+    <nav class="mission-dock" aria-label="Misiones de Ciencia y Tecnología">
+      <button type="button" class="dock-btn active" data-mission="1"><span class="dock-icon" aria-hidden="true">🦺</span><span>1</span></button>
+      <button type="button" class="dock-btn locked" data-mission="2" aria-disabled="true"><span class="dock-lock" aria-hidden="true">🔒</span><span class="dock-icon" aria-hidden="true">💧</span><span>2</span></button>
+      <button type="button" class="dock-btn locked" data-mission="3" aria-disabled="true"><span class="dock-lock" aria-hidden="true">🔒</span><span class="dock-icon" aria-hidden="true">⚡</span><span>3</span></button>
+      <button type="button" class="dock-btn locked" data-mission="4" aria-disabled="true"><span class="dock-lock" aria-hidden="true">🔒</span><span class="dock-icon" aria-hidden="true">☀️</span><span>4</span></button>
+    </nav>
+
+    <section class="stage">
+      <div class="mission-header">
+        <h1 id="mission-title" class="mission-title">🦺 Misión 1: Patrulla de Seguridad</h1>
+        <div id="reto-progress" class="q-progress" aria-live="polite">⚪ ⚪ ⚪ (1/3)</div>
+      </div>
+
+      <div id="prompt-banner" class="prompt-banner"></div>
+      <div id="reto-area"></div>
+
+      <div id="celebration" class="celebration">
+        <div style="font-size:3.5rem;" aria-hidden="true">🎉 🦋 🌟 🐾 💖</div>
+        <h2 style="font-size:2rem; margin:0; color:#047857;">¡Bravo Arelice! ¡Súper Científica!</h2>
+        <p style="font-size:1.25rem; font-weight:800; margin:0;">Completaste los 12 temas de Ciencia y Tecnología con Rumi y Paw Patrol.</p>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+          <a href="../index.html" class="btn-back" style="background:#7c3aed; box-shadow:0 5px 0 #5b21b6;"><span aria-hidden="true">🏠</span><span>Volver a la Agenda</span></a>
+          <button type="button" id="btn-play-again" class="btn-back" style="background:#10b981; border:none; cursor:pointer; box-shadow:0 5px 0 #047857;">🔄 Volver a jugar</button>
+        </div>
+      </div>
+    </section>
   </main>
-  <canvas id="fireworks-canvas" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;"></canvas>
+
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+  <div id="reduced-motion-badge" aria-live="polite">🌟 ¡Excelente Arelice! ⭐</div>
+
   <script>
-    function launchFireworks() {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const fw = document.getElementById('fireworks-canvas'); const fCtx = fw.getContext('2d');
-      fw.width = window.innerWidth; fw.height = window.innerHeight;
-      const colors = ['#fde047','#ec4899','#7c3aed','#38bdf8','#10b981']; const ps = [];
-      for (let b=0;b<3;b++) for (let i=0;i<24;i++) { const a=(Math.PI*2*i)/24, s=2.5+Math.random()*5; ps.push({x:fw.width*(0.25+0.25*b),y:fw.height*0.35,vx:Math.cos(a)*s,vy:Math.sin(a)*s,alpha:1,c:colors[(i+b)%colors.length]}); }
-      (function tick() { fCtx.clearRect(0,0,fw.width,fw.height); let ok=false; ps.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.12; p.alpha-=0.02; if(p.alpha>0){ ok=true; fCtx.globalAlpha=p.alpha; fCtx.fillStyle=p.c; fCtx.beginPath(); fCtx.arc(p.x,p.y,4,0,Math.PI*2); fCtx.fill(); }}); if(ok) requestAnimationFrame(tick); else fCtx.clearRect(0,0,fw.width,fw.height); })();
-    }
-    const CHALLENGES = [
-      { icon: '🐶', q: '¿Cuál es un animalito como los cachorros de Paw Patrol?', opts: [{ e: '🐶', t: 'Perrito', ok: true }, { e: '🪑', t: 'Silla', ok: false }] },
-      { icon: '🌱', q: '¿Qué necesita la plantita para crecer fuerte?', opts: [{ e: '💧', t: 'Agua', ok: true }, { e: '🧱', t: 'Ladrillo', ok: false }] },
-      { icon: '👀', q: 'Con qué sentido vemos los colores del arcoíris?', opts: [{ e: '👀', t: 'Ojos', ok: true }, { e: '👂', t: 'Oreja', ok: false }] },
-      { icon: '☀️', q: 'De día brilla en el cielo y nos da calorcito.', opts: [{ e: '☀️', t: 'Sol', ok: true }, { e: '🌙', t: 'Luna', ok: false }] },
-      { icon: '🍎', q: 'Toca la fruta saludable para crecer fuerte.', opts: [{ e: '🍎', t: 'Manzana', ok: true }, { e: '🥤', t: 'Gaseosa', ok: false }] },
-      { icon: '♻️', q: '¿Dónde botamos la cáscara de plátano para cuidar el planeta?', opts: [{ e: '🗑️', t: 'Tacho', ok: true }, { e: '🌊', t: 'Río', ok: false }] }
-    ];
-    const STORAGE_KEY = 'ari_exams_Dic26_ciencia_tecnologia';
-    const TTL_MS = 10800000;
-    let idx = 0;
-    let isFinished = false;
-    function saveProgress() { if (!isFinished && idx > 0) try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { idx }, expiresAt: Date.now() + TTL_MS })); } catch (_) {} }
-    function clearProgress() { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} }
-    function loadProgress() { try { const r = localStorage.getItem(STORAGE_KEY); if (!r) return null; const p = JSON.parse(r); if (!p || Date.now() >= p.expiresAt) { localStorage.removeItem(STORAGE_KEY); return null; } return p.state; } catch (_) { return null; } }
-    window.addEventListener('beforeunload', (e) => { if (idx > 0 && !isFinished) { e.preventDefault(); e.returnValue = ''; } });
-    document.querySelectorAll('a.btn-back[href="../index.html"]').forEach((l) => l.addEventListener('click', (e) => { if (idx > 0 && !isFinished && !window.confirm('¿Seguro que quieres salir del juego de Arelice?')) e.preventDefault(); }));
+    /* ============ AUDIO, VOZ Y FUEGOS ARTIFICIALES ============ */
+    let sharedAudioCtx = null;
     let audioUnlocked = false;
     function unlockAudioOnFirstGesture() {
-      if (audioUnlocked) return; audioUnlocked = true;
-      try { const c = new (window.AudioContext || window.webkitAudioContext)(); if (c.state === 'suspended') c.resume().catch(() => {}); } catch (_) {}
-      try { if ('speechSynthesis' in window) { speechSynthesis.cancel(); const s = new SpeechSynthesisUtterance(''); s.volume = 0; s.lang = 'es-PE'; speechSynthesis.speak(s); } } catch (_) {}
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      try {
+        if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+      } catch (_) {}
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const s = new SpeechSynthesisUtterance('');
+          s.volume = 0; s.lang = 'es-PE';
+          window.speechSynthesis.speak(s);
+        }
+      } catch (_) {}
     }
     document.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true, capture: true });
     document.addEventListener('touchstart', unlockAudioOnFirstGesture, { once: true, capture: true });
-    function speak(t) { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-PE'; u.rate = 0.92; u.pitch = 1.18; speechSynthesis.speak(u); }
-    const HINTS = ['¡Paw Patrol explora contigo! Observa bien las dos figuras.', 'Toca la tarjeta que responde a la pregunta.'];
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-PE'; u.rate = 0.92; u.pitch = 1.18;
+      window.speechSynthesis.speak(u);
+    }
+
+    function playTone(type) {
+      try {
+        if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+        const ctx = sharedAudioCtx, now = ctx.currentTime;
+        const notes = type === 'win' ? [523, 659, 784, 1046] : type === 'warn' ? [330, 260] : [587, 740];
+        notes.forEach((f, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = type === 'warn' ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.09);
+          gain.gain.setValueAtTime(0.14, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.24);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.24);
+        });
+      } catch (_) {}
+    }
+
+    function launchFireworks(shortBurst = false) {
+      playTone('win');
+      navigator.vibrate?.([80, 40, 100]);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const badge = document.getElementById('reduced-motion-badge');
+        badge.style.display = 'block';
+        setTimeout(() => { badge.style.display = 'none'; }, 1400);
+        return;
+      }
+      const fw = document.getElementById('fireworks-canvas'), fCtx = fw.getContext('2d');
+      fw.width = window.innerWidth; fw.height = window.innerHeight;
+      const colors = ['#fde047', '#ec4899', '#7c3aed', '#38bdf8', '#10b981', '#f97316'];
+      const particles = [], bursts = shortBurst ? 2 : 4;
+      for (let b = 0; b < bursts; b++) {
+        const bx = fw.width * (shortBurst ? 0.3 + 0.4 * b : 0.2 + 0.2 * b);
+        const by = fw.height * (0.25 + (b % 2) * 0.15);
+        for (let i = 0; i < 24; i++) {
+          const ang = (Math.PI * 2 * i) / 24 + Math.random() * 0.2, spd = 2.5 + Math.random() * 5;
+          particles.push({ x: bx, y: by, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, alpha: 1, color: colors[(i + b) % colors.length], r: 3 + Math.random() * 3 });
+        }
+      }
+      let frames = 0;
+      const maxFrames = shortBurst ? 45 : 75;
+      function tick() {
+        fCtx.clearRect(0, 0, fw.width, fw.height);
+        let alive = false;
+        particles.forEach((p) => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.alpha -= 0.022;
+          if (p.alpha > 0) {
+            alive = true; fCtx.save(); fCtx.globalAlpha = Math.max(0, p.alpha); fCtx.fillStyle = p.color;
+            fCtx.beginPath(); fCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fCtx.fill(); fCtx.restore();
+          }
+        });
+        frames++;
+        if (alive && frames < maxFrames) requestAnimationFrame(tick);
+        else fCtx.clearRect(0, 0, fw.width, fw.height);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* ============ PERSISTENCIA TTL 3H Y CANDADOS ============ */
+    const STORAGE_KEY = 'ari_exams_Dic26_ciencia_tecnologia';
+    const TTL_MS = 10800000;
+    const completedMissions = new Set();
+    const retoIdx = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    let currentMission = 1, maxUnlockedMission = 1, isFinished = false, isTransitioning = false, currentPrompt = '';
+
+    function hasActiveProgress() {
+      return !isFinished && (completedMissions.size > 0 || maxUnlockedMission > 1 || Object.values(retoIdx).some((q) => q > 0));
+    }
+    function saveProgress() {
+      if (isFinished || !hasActiveProgress()) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          state: { completedMissions: [...completedMissions], currentMission, maxUnlockedMission, retoIdx },
+          expiresAt: Date.now() + TTL_MS
+        }));
+      } catch (_) {}
+    }
+    function clearProgress() { try { localStorage.removeItem(STORAGE_KEY); } catch (_) {} }
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.expiresAt !== 'number' || Date.now() >= parsed.expiresAt) {
+          localStorage.removeItem(STORAGE_KEY); return null;
+        }
+        return parsed.state || null;
+      } catch (_) { return null; }
+    }
+
+    window.addEventListener('beforeunload', (e) => { if (hasActiveProgress()) { e.preventDefault(); e.returnValue = ''; } });
+    document.querySelectorAll('a.btn-back[href="../index.html"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (hasActiveProgress() && !window.confirm('¿Seguro que quieres salir del juego de Arelice?')) e.preventDefault();
+      });
+    });
+
+    /* ============ PISTAS POR INACTIVIDAD (5s SIN SPOILER) ============ */
+    const MISSION_HINTS = {
+      1: ['¡Patrulla Paw Patrol contigo! Mira bien las figuras y escucha la pregunta.', 'Toca la tarjeta que corresponde para cuidar a todos.'],
+      2: ['¡Rumi te anima en el laboratorio del agua! Observa cada dibujo con calma.', 'Toca el objeto o etapa del agua que te pidió Rumi.'],
+      3: ['¡Cuidado en casa! Piensa qué es seguro, qué es peligroso o qué usa luz eléctrica.', 'Toca las tarjetas correctas para ganar tu estrella.'],
+      4: ['¡Mira el cielo con Rumi! Piensa en el día, la noche y el clima.', 'Toca la imagen que corresponde a lo que escuchaste.']
+    };
+
     const InactivityHintEngine = {
       timerId: null, hintCount: 0, MAX_HINTS: 2, INITIAL_DELAY: 5000, REPEAT_DELAY: 10000, lastHintText: '',
       stop() { if (this.timerId) { clearTimeout(this.timerId); this.timerId = null; } },
       reset() { this.hintCount = 0; this.stop(); },
-      schedule(ms) { this.stop(); if (isFinished || this.hintCount >= this.MAX_HINTS) return; this.timerId = setTimeout(() => this.trigger(), ms); },
-      onUserActivity() { if (isFinished) { this.stop(); return; } if (this.hintCount < this.MAX_HINTS) this.schedule(this.hintCount === 0 ? this.INITIAL_DELAY : this.REPEAT_DELAY); },
+      schedule(ms) {
+        this.stop();
+        if (isFinished || completedMissions.has(currentMission) || this.hintCount >= this.MAX_HINTS) return;
+        this.timerId = setTimeout(() => this.trigger(), ms);
+      },
+      onUserActivity() {
+        if (isFinished || completedMissions.has(currentMission)) { this.stop(); return; }
+        if (this.hintCount < this.MAX_HINTS) this.schedule(this.hintCount === 0 ? this.INITIAL_DELAY : this.REPEAT_DELAY);
+      },
       trigger() {
-        if (isFinished || this.hintCount >= this.MAX_HINTS) return;
-        const text = HINTS[this.hintCount % HINTS.length];
+        if (isFinished || completedMissions.has(currentMission) || this.hintCount >= this.MAX_HINTS) return;
+        const text = (MISSION_HINTS[currentMission] || [])[this.hintCount % 2];
+        if (!text) return;
         this.hintCount++; this.lastHintText = text;
-        try { speechSynthesis.cancel(); } catch (_) {}
+        try { window.speechSynthesis?.cancel(); } catch (_) {}
         setTimeout(() => {
-          if (isFinished) return;
-          tone(true);
-          const el = document.querySelector('.options-grid'); if (el) { el.classList.remove('hint-pulse'); void el.offsetWidth; el.classList.add('hint-pulse'); setTimeout(() => el.classList.remove('hint-pulse'), 2000); }
+          if (isFinished || completedMissions.has(currentMission)) return;
+          playTone('tap');
+          const el = document.getElementById('reto-area');
+          if (el) { el.classList.remove('hint-pulse'); void el.offsetWidth; el.classList.add('hint-pulse'); setTimeout(() => el.classList.remove('hint-pulse'), 2000); }
           speak(text);
           if (this.hintCount < this.MAX_HINTS) this.schedule(this.REPEAT_DELAY);
         }, 60);
@@ -112,44 +601,551 @@
     window.InactivityHintEngine = InactivityHintEngine;
     window.triggerInactivityHint = () => InactivityHintEngine.trigger();
     ['pointerdown', 'touchstart'].forEach((e) => document.addEventListener(e, () => InactivityHintEngine.onUserActivity(), { capture: true, passive: true }));
-    function tone(ok) { try { const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(); const g = c.createGain(); o.type = 'triangle'; o.frequency.value = ok ? 660 : 280; g.gain.setValueAtTime(0.14, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); } catch (_) {} }
-    let stepLocked = false;
-    function render() {
-      stepLocked = false;
-      const stage = document.getElementById('stage');
-      if (idx >= CHALLENGES.length) {
-        isFinished = true; clearProgress(); launchFireworks();
-        stage.innerHTML = `<div class="prompt-emoji">🎉🦋⭐</div><h1 class="prompt-title">¡Bravo Arelice! Completaste Ciencia</h1><div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;"><a href="../index.html" class="btn-back" style="background:#7c3aed;">🏠 Volver a la Agenda</a><button type="button" id="btn-play-again" class="btn-back" style="background:#10b981;border:none;cursor:pointer;">🔄 Volver a jugar</button></div>`;
-        document.getElementById('btn-play-again').addEventListener('click', () => { clearProgress(); isFinished = true; location.reload(); });
-        speak('¡Bravo Arelice! Completaste Ciencia y Tecnología.');
-        return;
-      }
-      const ch = CHALLENGES[idx];
-      stage.innerHTML = `<div class="prompt-emoji" aria-hidden="true">${ch.icon}</div><h1 class="prompt-title">${ch.q}</h1><div class="options-grid"></div>`;
-      const grid = stage.querySelector('.options-grid');
-      ch.opts.forEach((o) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'opt-btn';
-        b.innerHTML = `<span aria-hidden="true">${o.e}</span><span class="lbl">${o.t}</span>`;
-        b.addEventListener('click', () => {
-          if (stepLocked) return;
-          if (o.ok) { stepLocked = true; b.classList.add('ok'); tone(true); navigator.vibrate?.(40); idx++; document.getElementById('stars').textContent = idx; saveProgress(); speak('¡Muy bien exploradora!'); setTimeout(render, 850); }
-          else { b.classList.add('try'); tone(false); speak('Intenta otra vez.'); }
-        });
-        grid.appendChild(b);
+
+    /* ============ NAVEGACIÓN SECUENCIAL Y PROGRESO ============ */
+    const MISSION_TITLES = {
+      1: '🦺 Misión 1: Patrulla de Seguridad',
+      2: '💧 Misión 2: Laboratorio del Agua',
+      3: '⚡ Misión 3: Cuidado y Energía',
+      4: '☀️ Misión 4: El Cielo y Estaciones'
+    };
+
+    function updateDockState() {
+      document.querySelectorAll('.dock-btn').forEach((b) => {
+        const m = Number(b.dataset.mission), locked = m > maxUnlockedMission;
+        b.classList.toggle('locked', locked);
+        b.classList.toggle('done', completedMissions.has(m));
+        b.classList.toggle('active', m === currentMission);
+        if (locked) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+        const lockEl = b.querySelector('.dock-lock');
+        if (lockEl) lockEl.style.display = locked ? 'inline' : 'none';
       });
+    }
+
+    function updateProgressBar() {
+      const q = retoIdx[currentMission];
+      const stars = [0, 1, 2].map((i) => (i < q ? '⭐' : '⚪')).join(' ');
+      document.getElementById('reto-progress').textContent = `${stars} (${Math.min(q + 1, 3)}/3)`;
+      document.getElementById('mission-title').textContent = MISSION_TITLES[currentMission];
+    }
+
+    function setPrompt(text) {
+      currentPrompt = text;
+      document.getElementById('prompt-banner').textContent = text;
+      speak(text);
       InactivityHintEngine.reset();
-      speak(ch.q);
       InactivityHintEngine.schedule(InactivityHintEngine.INITIAL_DELAY);
     }
-    document.getElementById('btn-voice').addEventListener('click', () => { if (idx < CHALLENGES.length) speak(CHALLENGES[idx].q); });
+
+    function advanceReto() {
+      retoIdx[currentMission]++;
+      saveProgress();
+      if (retoIdx[currentMission] < 3) {
+        launchFireworks(true);
+        updateProgressBar();
+        setTimeout(() => renderCurrentReto(), 1100);
+      } else {
+        updateProgressBar();
+        completeMission(currentMission);
+      }
+    }
+
+    function completeMission(num) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      completedMissions.add(num);
+      document.getElementById('star-count').textContent = completedMissions.size;
+      if (num < 4) maxUnlockedMission = Math.max(maxUnlockedMission, num + 1);
+      updateDockState();
+      InactivityHintEngine.stop();
+      if (completedMissions.size < 4) {
+        if (!completedMissions.has(num + 1)) retoIdx[num + 1] = 0;
+        saveProgress();
+      } else {
+        isFinished = true;
+        clearProgress();
+      }
+      launchFireworks(false);
+      if (completedMissions.size === 4) {
+        speak('¡Bravo Arelice! ¡Completaste todas las misiones de Ciencia y Tecnología!');
+        setTimeout(() => {
+          isTransitioning = false;
+          document.getElementById('reto-area').innerHTML = '';
+          document.getElementById('prompt-banner').style.display = 'none';
+          document.getElementById('celebration').classList.add('active');
+        }, 2500);
+      } else {
+        const nextM = num + 1;
+        speak('¡Excelente Arelice! ¡Misión completada! Vamos a la siguiente aventura.');
+        setTimeout(() => {
+          isTransitioning = false;
+          if (!isFinished) switchMission(nextM);
+        }, 2500);
+      }
+    }
+
+    function switchMission(num) {
+      if (num > maxUnlockedMission) return;
+      currentMission = num;
+      if (!completedMissions.has(num) && retoIdx[num] >= 3) retoIdx[num] = 0;
+      document.getElementById('celebration').classList.remove('active');
+      document.getElementById('prompt-banner').style.display = 'block';
+      updateDockState();
+      updateProgressBar();
+      renderCurrentReto();
+    }
+
+    document.querySelectorAll('.dock-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const m = Number(btn.dataset.mission);
+        if (m > maxUnlockedMission) {
+          playTone('tap'); navigator.vibrate?.(40);
+          speak('¡Primero terminemos esta misión con Rumi y Paw Patrol para abrir la siguiente!');
+          return;
+        }
+        switchMission(m);
+      });
+    });
+
+    document.getElementById('btn-voice-main').addEventListener('click', () => { playTone('tap'); speak(currentPrompt); });
+
+    /* ============ SVGs OFICIALES PARA TEMAS 1 Y 3 ============ */
+    const SVG_SIGNS = {
+      zona: `<svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="14" fill="#16a34a" stroke="#ffffff" stroke-width="5"/><text x="50" y="68" font-size="56" font-weight="900" fill="#ffffff" text-anchor="middle" font-family="sans-serif">S</text></svg>`,
+      punto: `<svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="14" fill="#15803d" stroke="#ffffff" stroke-width="5"/><circle cx="50" cy="46" r="10" fill="#ffffff"/><path d="M35 72 Q50 58 65 72" fill="#ffffff"/><path d="M18 18 L34 34 M82 18 L66 34 M18 82 L34 66 M82 82 L66 66" stroke="#fde047" stroke-width="6" stroke-linecap="round"/></svg>`,
+      salida: `<svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="14" fill="#16a34a" stroke="#ffffff" stroke-width="5"/><rect x="26" y="20" width="48" height="60" rx="6" fill="#ffffff"/><path d="M50 32 L68 50 L50 68 M32 50 H66" stroke="#16a34a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+      emergencia: `<svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="14" fill="#15803d" stroke="#ffffff" stroke-width="5"/><circle cx="48" cy="28" r="9" fill="#ffffff"/><path d="M46 38 L36 58 L24 72 M46 38 L62 52 L54 74 M36 44 L64 42" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`
+    };
+
+    const SVG_DISASTERS = {
+      terremoto: `<svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="18" fill="#fef3c7"/><polygon points="50,16 18,46 82,46" fill="#dc2626"/><rect x="24" y="46" width="52" height="36" fill="#fbbf24"/><path d="M50 48 L44 62 L54 70 L46 84" stroke="#1e1b4b" stroke-width="4" fill="none"/></svg>`,
+      tsunami: `<svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="18" fill="#e0f2fe"/><path d="M10 80 Q30 18 72 34 Q54 44 66 64 L90 80 Z" fill="#0284c7"/><path d="M42 28 Q58 22 72 34" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
+      inundacion: `<svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="18" fill="#dbeafe"/><path d="M26 30 Q50 14 74 30" fill="#64748b"/><path d="M32 38 L28 50 M50 38 L46 50 M68 38 L64 50" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/><path d="M10 72 Q30 62 50 72 T90 72 V90 H10 Z" fill="#0ea5e9"/></svg>`,
+      volcan: `<svg width="96" height="96" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="18" fill="#fee2e2"/><polygon points="16,86 40,36 60,36 84,86" fill="#78350f"/><path d="M42 36 Q50 14 58 36" fill="#ef4444"/><circle cx="44" cy="18" r="6" fill="#f97316"/><circle cx="58" cy="20" r="5" fill="#fde047"/></svg>`
+    };
+
+    /* ============ RENDERIZADOR DE LOS 12 RETOS ============ */
+    function renderCurrentReto() {
+      const area = document.getElementById('reto-area');
+      area.innerHTML = '';
+      updateProgressBar();
+      const m = currentMission, r = retoIdx[m];
+
+      /* --- MISIÓN 1 --- */
+      if (m === 1 && r === 0) {
+        // Tema 1: Señales de Seguridad
+        const steps = [
+          { key: 'zona', prompt: 'Toca la señal de ZONA SEGURA.' },
+          { key: 'punto', prompt: 'Ahora toca el PUNTO DE ENCUENTRO.' },
+          { key: 'emergencia', prompt: 'Toca la SALIDA DE EMERGENCIA.' }
+        ];
+        let sIdx = 0;
+        const grid = document.createElement('div'); grid.className = 'cards-grid';
+        const items = [
+          { key: 'zona', svg: SVG_SIGNS.zona, lbl: 'Zona Segura' },
+          { key: 'punto', svg: SVG_SIGNS.punto, lbl: 'Punto de Encuentro' },
+          { key: 'salida', svg: SVG_SIGNS.salida, lbl: 'Salida' },
+          { key: 'emergencia', svg: SVG_SIGNS.emergencia, lbl: 'Salida de Emergencia' }
+        ];
+        items.forEach((it) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'tile-btn';
+          b.innerHTML = `${it.svg}<span class="tile-lbl">${it.lbl}</span>`;
+          b.addEventListener('click', () => {
+            if (it.key === steps[sIdx].key) {
+              b.classList.add('ok'); playTone('tap'); navigator.vibrate?.(40);
+              sIdx++;
+              if (sIdx < steps.length) setPrompt(steps[sIdx].prompt);
+              else advanceReto();
+            } else { playTone('warn'); speak('Mira bien las señales verdes e intenta otra vez.'); }
+          });
+          grid.appendChild(b);
+        });
+        area.appendChild(grid);
+        setPrompt(steps[0].prompt);
+      }
+
+      else if (m === 1 && r === 1) {
+        // Tema 2: Mochila de Emergencia (3 indispensables)
+        const packZone = document.createElement('div'); packZone.className = 'backpack-zone';
+        packZone.innerHTML = `<div class="backpack-icon" aria-hidden="true">🎒</div><div id="packed-list" class="packed-items" aria-live="polite"></div>`;
+        const grid = document.createElement('div'); grid.className = 'cards-grid';
+        let packed = 0;
+        const objs = [
+          { e: '💧', lbl: 'Agua', ok: true },
+          { e: '🔦', lbl: 'Linterna', ok: true },
+          { e: '🩹', lbl: 'Botiquín', ok: true },
+          { e: '🎮', lbl: 'Videojuego', ok: false },
+          { e: '🍭', lbl: 'Chupetín', ok: false }
+        ];
+        objs.forEach((o) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'tile-btn';
+          b.innerHTML = `<span class="big-emoji" aria-hidden="true">${o.e}</span><span class="tile-lbl">${o.lbl}</span>`;
+          b.addEventListener('click', () => {
+            if (o.ok) {
+              b.classList.add('ok', 'used'); playTone('tap'); navigator.vibrate?.(40);
+              document.getElementById('packed-list').textContent += `${o.e} `;
+              packed++;
+              if (packed === 3) advanceReto();
+            } else {
+              b.classList.add('warn'); playTone('warn');
+              speak('Eso no va en la mochila de emergencia, busca algo que nos ayude si hay un sismo.');
+            }
+          });
+          grid.appendChild(b);
+        });
+        area.append(packZone, grid);
+        setPrompt('Mete en la mochila de Paw Patrol los 3 objetos indispensables para una emergencia.');
+      }
+
+      else if (m === 1 && r === 2) {
+        // Tema 3: Tipos de Desastres Naturales
+        const steps = [
+          { key: 'terremoto', prompt: 'Toca el dibujo del TERREMOTO.' },
+          { key: 'tsunami', prompt: 'Ahora toca la ola gigante del TSUNAMI.' },
+          { key: 'inundacion', prompt: 'Toca la INUNDACIÓN por mucha lluvia.' },
+          { key: 'volcan', prompt: 'Toca la ERUPCIÓN DE VOLCÁN.' }
+        ];
+        let sIdx = 0;
+        const grid = document.createElement('div'); grid.className = 'cards-grid';
+        [
+          { key: 'terremoto', svg: SVG_DISASTERS.terremoto, lbl: 'Terremoto' },
+          { key: 'tsunami', svg: SVG_DISASTERS.tsunami, lbl: 'Tsunami' },
+          { key: 'inundacion', svg: SVG_DISASTERS.inundacion, lbl: 'Inundación' },
+          { key: 'volcan', svg: SVG_DISASTERS.volcan, lbl: 'Volcán' }
+        ].forEach((d) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'tile-btn';
+          b.innerHTML = `${d.svg}<span class="tile-lbl">${d.lbl}</span>`;
+          b.addEventListener('click', () => {
+            if (d.key === steps[sIdx].key) {
+              b.classList.add('ok'); playTone('tap'); navigator.vibrate?.(40);
+              sIdx++;
+              if (sIdx < steps.length) setPrompt(steps[sIdx].prompt);
+              else advanceReto();
+            } else { playTone('warn'); speak('Observa bien cada escena e intenta otra vez.'); }
+          });
+          grid.appendChild(b);
+        });
+        area.appendChild(grid);
+        setPrompt(steps[0].prompt);
+      }
+
+      /* --- MISIÓN 2 --- */
+      else if (m === 2 && r === 0) {
+        // Tema 4: Flotan o se Hunden
+        const tank = document.createElement('div'); tank.className = 'tank-wrap';
+        tank.innerHTML = `<div id="tank-top" class="tank-surface" aria-label="Superficie del agua">🌊</div><div id="tank-bot" class="tank-bottom" aria-label="Fondo del agua">⬇️</div>`;
+        const grid = document.createElement('div'); grid.className = 'cards-grid';
+        let phase = 'float', countPhase = 0;
+        const objs = [
+          { e: '🦆', lbl: 'Patito de goma', type: 'float' },
+          { e: '⛵', lbl: 'Barquito', type: 'float' },
+          { e: '🪨', lbl: 'Piedra', type: 'sink' },
+          { e: '🔑', lbl: 'Llave', type: 'sink' }
+        ];
+        objs.forEach((o) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'tile-btn';
+          b.innerHTML = `<span class="big-emoji" aria-hidden="true">${o.e}</span><span class="tile-lbl">${o.lbl}</span>`;
+          b.addEventListener('click', () => {
+            if (o.type === phase) {
+              b.classList.add('ok', 'used'); playTone('tap'); navigator.vibrate?.(40);
+              if (phase === 'float') document.getElementById('tank-top').textContent += ` ${o.e}`;
+              else document.getElementById('tank-bot').textContent += ` ${o.e}`;
+              countPhase++;
+              if (phase === 'float' && countPhase === 2) {
+                phase = 'sink'; countPhase = 0;
+                setPrompt('¡Muy bien! Ahora toca los 2 objetos que SE HUNDEN hasta el fondo.');
+              } else if (phase === 'sink' && countPhase === 2) {
+                advanceReto();
+              }
+            } else {
+              playTone('warn');
+              speak(phase === 'float' ? 'Ese se hunde. Busca los que flotan arriba.' : 'Ese flota. Busca los que se hunden al fondo.');
+            }
+          });
+          grid.appendChild(b);
+        });
+        area.append(grid, tank);
+        setPrompt('Toca primero los 2 objetos que FLOTAN arriba en el agua.');
+      }
+
+      else if (m === 2 && r === 1) {
+        // Tema 5: Ciclo del Agua (3 pasos)
+        const slotsRow = document.createElement('div'); slotsRow.className = 'cycle-row';
+        slotsRow.innerHTML = `
+          <div id="cyc-1" class="cycle-slot"><span>1️⃣</span><span>Calienta</span></div>
+          <div id="cyc-2" class="cycle-slot"><span>2️⃣</span><span>Nubes</span></div>
+          <div id="cyc-3" class="cycle-slot"><span>3️⃣</span><span>Lluvia</span></div>
+        `;
+        const grid = document.createElement('div'); grid.className = 'cards-grid';
+        const prompts = [
+          'Paso uno: toca el SOL que calienta el agua.',
+          'Paso dos: toca la NUBE que se forma en el cielo.',
+          'Paso tres: toca la LLUVIA que cae a la tierra.'
+        ];
+        let step = 1;
+        [
+          { step: 1, e: '☀️', lbl: 'Sol calienta' },
+          { step: 2, e: '☁️', lbl: 'Nubes' },
+          { step: 3, e: '🌧️', lbl: 'Lluvia' }
+        ].sort((a, b) => b.step - a.step).forEach((it) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'tile-btn';
+          b.innerHTML = `<span class="big-emoji" aria-hidden="true">${it.e}</span><span class="tile-lbl">${it.lbl}</span>`;
+          b.addEventListener('click', () => {
+            if (it.step === step) {
+              b.classList.add('ok', 'used'); playTone('tap'); navigator.vibrate?.(40);
+              const sl = document.getElementById(`cyc-${step}`);
+              sl.classList.add('filled'); sl.innerHTML = `<span style="font-size:2.8rem;">${it.e}</span><span>${it.lbl}</span>`;
+              step++;
+              if (step <= 3) setPrompt(prompts[step - 1]);
+              else advanceReto();
+            } else { playTone('warn'); speak('Sigue el orden del ciclo del agua.'); }
+          });
+          grid.appendChild(b);
+        });
+        area.append(slotsRow, grid);
+        setPrompt(prompts[0]);
+      }
+
+      else if (m === 2 && r === 2) {
+        // Tema 6: Estados del Agua
+        const steps = [
+          { key: 'solido', prompt: 'Toca el estado SÓLIDO, duro y frío como el hielo.' },
+          { key: 'liquido', prompt: 'Ahora toca el estado LÍQUIDO, el agua que podemos tomar.' },
+          { key: 'gaseoso', prompt: 'Toca el estado GASEOSO, como el vapor calientito.' }
+        ];
+        let sIdx = 0;
+        const grid = document.createElement('div'); grid.className = 'cards-grid';
+        [
+          { key: 'solido', e: '🧊', lbl: 'Sólido (Hielo)' },
+          { key: 'liquido', e: '💧', lbl: 'Líquido (Agua)' },
+          { key: 'gaseoso', e: '♨️', lbl: 'Gaseoso (Vapor)' }
+        ].forEach((st) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'tile-btn';
+          b.innerHTML = `<span class="big-emoji" aria-hidden="true">${st.e}</span><span class="tile-lbl">${st.lbl}</span>`;
+          b.addEventListener('click', () => {
+            if (st.key === steps[sIdx].key) {
+              b.classList.add('ok', 'used'); playTone('tap'); navigator.vibrate?.(40);
+              sIdx++;
+              if (sIdx < steps.length) setPrompt(steps[sIdx].prompt);
+              else advanceReto();
+            } else { playTone('warn'); speak('Escucha bien el estado del agua.'); }
+          });
+          grid.appendChild(b);
+        });
+        area.appendChild(grid);
+        setPrompt(steps[0].prompt);
+      }
+
+      /* --- MISIÓN 3 --- */
+      else if (m === 3 && r === 0) {
+        // Tema 7: Situaciones Peligrosas en Casa (2 pares)
+        const pairs = [
+          [{ e: '🧸', lbl: 'Jugar en alfombra', danger: false }, { e: '🔌', lbl: 'Tocar enchufe', danger: true }],
+          [{ e: '📖', lbl: 'Leer un cuento', danger: false }, { e: '🔥', lbl: 'Olla hirviendo', danger: true }]
+        ];
+        let pIdx = 0;
+        function renderPair() {
+          area.innerHTML = '';
+          const grid = document.createElement('div'); grid.className = 'cards-grid';
+          pairs[pIdx].forEach((it) => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'tile-btn';
+            b.innerHTML = `<span class="big-emoji" aria-hidden="true">${it.e}</span><span class="tile-lbl">${it.lbl}</span>`;
+            b.addEventListener('click', () => {
+              if (it.danger) {
+                b.classList.add('ok'); playTone('tap'); navigator.vibrate?.(40);
+                pIdx++;
+                if (pIdx < pairs.length) setTimeout(() => { renderPair(); setPrompt('¡Bien! Ahora toca la otra situación PELIGROSA en casa.'); }, 750);
+                else advanceReto();
+              } else { playTone('warn'); speak('Eso es seguro. Toca la situación peligrosa.'); }
+            });
+            grid.appendChild(b);
+          });
+          area.appendChild(grid);
+        }
+        renderPair();
+        setPrompt('Toca la situación PELIGROSA donde debemos tener mucho cuidado en casa.');
+      }
+
+      else if (m === 3 && r === 1) {
+        // Tema 8: Objetos Peligrosos (3)
+        let found = 0;
+        const grid = document.createElement('div'); grid.className = 'cards-grid';
+        [
+          { e: '✂️', lbl: 'Tijera con punta', ok: true },
+          { e: '🧪', lbl: 'Lejía', ok: true },
+          { e: '🔪', lbl: 'Cuchillo', ok: true },
+          { e: '🧸', lbl: 'Osito', ok: false },
+          { e: '🍎', lbl: 'Manzana', ok: false }
+        ].forEach((it) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'tile-btn';
+          b.innerHTML = `<span class="big-emoji" aria-hidden="true">${it.e}</span><span class="tile-lbl">${it.lbl}</span>`;
+          b.addEventListener('click', () => {
+            if (it.ok) {
+              b.classList.add('ok', 'used'); playTone('tap'); navigator.vibrate?.(40);
+              found++;
+              if (found === 3) advanceReto();
+            } else { b.classList.add('warn'); playTone('warn'); speak('Ese objeto sí es seguro para jugar o comer.'); }
+          });
+          grid.appendChild(b);
+        });
+        area.appendChild(grid);
+        setPrompt('Toca los 3 objetos PELIGROSOS que los niños no deben agarrar.');
+      }
+
+      else if (m === 3 && r === 2) {
+        // Tema 9: Utilidad de la Energía Eléctrica (3 artefactos)
+        let found = 0;
+        const grid = document.createElement('div'); grid.className = 'cards-grid';
+        [
+          { e: '💡', lbl: 'Foco', ok: true },
+          { e: '🧊', lbl: 'Refrigeradora', ok: true },
+          { e: '📺', lbl: 'Televisor', ok: true },
+          { e: '⚽', lbl: 'Pelota', ok: false },
+          { e: '👟', lbl: 'Zapatilla', ok: false }
+        ].forEach((it) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'tile-btn';
+          b.innerHTML = `<span class="big-emoji" aria-hidden="true">${it.e}</span><span class="tile-lbl">${it.lbl}</span>`;
+          b.addEventListener('click', () => {
+            if (it.ok) {
+              b.classList.add('lit-electric', 'used'); playTone('tap'); navigator.vibrate?.(40);
+              found++;
+              if (found === 3) advanceReto();
+            } else { b.classList.add('warn'); playTone('warn'); speak('Eso no necesita electricidad para funcionar.'); }
+          });
+          grid.appendChild(b);
+        });
+        area.appendChild(grid);
+        setPrompt('Toca los 3 artefactos que necesitan ENERGÍA ELÉCTRICA para funcionar.');
+      }
+
+      /* --- MISIÓN 4 --- */
+      else if (m === 4 && r === 0) {
+        // Tema 10: Sol, Luna y Estrellas
+        const steps = [
+          { key: 'sol', prompt: '¿Quién nos da luz y calor durante el día? Toca el SOL.' },
+          { key: 'luna', prompt: 'Ahora toca la LUNA que sale de noche.' },
+          { key: 'estrellas', prompt: 'Toca las ESTRELLAS que brillan en la noche.' }
+        ];
+        let sIdx = 0;
+        const grid = document.createElement('div'); grid.className = 'cards-grid';
+        [
+          { key: 'sol', e: '☀️', lbl: 'Sol' },
+          { key: 'luna', e: '🌙', lbl: 'Luna' },
+          { key: 'estrellas', e: '✨', lbl: 'Estrellas' }
+        ].forEach((it) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'tile-btn';
+          b.innerHTML = `<span class="big-emoji" aria-hidden="true">${it.e}</span><span class="tile-lbl">${it.lbl}</span>`;
+          b.addEventListener('click', () => {
+            if (it.key === steps[sIdx].key) {
+              b.classList.add('ok', 'used'); playTone('tap'); navigator.vibrate?.(40);
+              sIdx++;
+              if (sIdx < steps.length) setPrompt(steps[sIdx].prompt);
+              else advanceReto();
+            } else { playTone('warn'); speak('Mira el cielo con Rumi e intenta otra vez.'); }
+          });
+          grid.appendChild(b);
+        });
+        area.appendChild(grid);
+        setPrompt(steps[0].prompt);
+      }
+
+      else if (m === 4 && r === 1) {
+        // Tema 11: Estaciones del Año (Verano vs Invierno)
+        const steps = [
+          { key: 'verano', prompt: 'Toca el dibujo donde hace mucho calor y es VERANO.' },
+          { key: 'invierno', prompt: 'Ahora toca donde hace frío y usamos abrigo en INVIERNO.' }
+        ];
+        let sIdx = 0;
+        const grid = document.createElement('div'); grid.className = 'cards-grid';
+        [
+          { key: 'verano', e: '☀️🩳', lbl: 'Verano (Calor)' },
+          { key: 'invierno', e: '❄️🧥', lbl: 'Invierno (Frío)' }
+        ].forEach((it) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'tile-btn'; b.style.minWidth = '200px';
+          b.innerHTML = `<span class="big-emoji" aria-hidden="true">${it.e}</span><span class="tile-lbl">${it.lbl}</span>`;
+          b.addEventListener('click', () => {
+            if (it.key === steps[sIdx].key) {
+              b.classList.add('ok', 'used'); playTone('tap'); navigator.vibrate?.(40);
+              sIdx++;
+              if (sIdx < steps.length) setPrompt(steps[sIdx].prompt);
+              else advanceReto();
+            } else { playTone('warn'); speak('Observa la ropita y el clima.'); }
+          });
+          grid.appendChild(b);
+        });
+        area.appendChild(grid);
+        setPrompt(steps[0].prompt);
+      }
+
+      else if (m === 4 && r === 2) {
+        // Tema 12: Día y Noche
+        const actions = [
+          { e: '🏫', lbl: 'Ir al jardín a jugar y aprender', target: 'day', prompt: '¿Cuándo vamos al jardín? Toca el DÍA o la NOCHE.' },
+          { e: '🛏️', lbl: 'Ponerse pijama y dormir', target: 'night', prompt: '¿Cuándo dormimos con pijama? Toca el DÍA o la NOCHE.' }
+        ];
+        let aIdx = 0;
+        const actionCard = document.createElement('div');
+        actionCard.style.cssText = 'text-align:center; font-size:2.6rem; font-weight:900; padding:10px;';
+        const split = document.createElement('div'); split.className = 'sky-split';
+        const btnDay = document.createElement('button'); btnDay.type = 'button'; btnDay.className = 'sky-zone sky-day';
+        btnDay.innerHTML = '<span style="font-size:3.6rem;">☀️</span><span>DÍA</span>';
+        const btnNight = document.createElement('button'); btnNight.type = 'button'; btnNight.className = 'sky-zone sky-night';
+        btnNight.innerHTML = '<span style="font-size:3.6rem;">🌙</span><span>NOCHE</span>';
+
+        function refreshAction() {
+          const cur = actions[aIdx];
+          actionCard.innerHTML = `<div>${cur.e}</div><div style="font-size:1.15rem;">${cur.lbl}</div>`;
+          setPrompt(cur.prompt);
+        }
+        function pickSky(which) {
+          if (which === actions[aIdx].target) {
+            playTone('tap'); navigator.vibrate?.(40);
+            aIdx++;
+            if (aIdx < actions.length) refreshAction();
+            else advanceReto();
+          } else { playTone('warn'); speak('Piensa si hay Sol o Luna en ese momento.'); }
+        }
+        btnDay.addEventListener('click', () => pickSky('day'));
+        btnNight.addEventListener('click', () => pickSky('night'));
+        split.append(btnDay, btnNight);
+        area.append(actionCard, split);
+        refreshAction();
+      }
+    }
+
+    /* ============ INICIALIZACIÓN Y VERSIONAMIENTO PWA ============ */
     const restored = loadProgress();
-    if (restored && typeof restored.idx === 'number' && restored.idx < CHALLENGES.length) { idx = restored.idx; document.getElementById('stars').textContent = idx; }
-    document.getElementById('btn-start-play').addEventListener('click', () => { unlockAudioOnFirstGesture(); document.getElementById('start-overlay').classList.add('hidden'); render(); });
+    if (restored) {
+      if (restored.retoIdx) Object.assign(retoIdx, restored.retoIdx);
+      if (typeof restored.maxUnlockedMission === 'number') maxUnlockedMission = restored.maxUnlockedMission;
+      if (Array.isArray(restored.completedMissions)) {
+        restored.completedMissions.forEach((m) => {
+          completedMissions.add(m);
+          if (m < 4) maxUnlockedMission = Math.max(maxUnlockedMission, m + 1);
+        });
+        document.getElementById('star-count').textContent = completedMissions.size;
+      }
+      if (restored.currentMission && restored.currentMission <= maxUnlockedMission) currentMission = restored.currentMission;
+    }
+
+    updateDockState();
+    updateProgressBar();
+
+    document.getElementById('btn-start-play').addEventListener('click', () => {
+      unlockAudioOnFirstGesture();
+      document.getElementById('start-overlay').classList.add('hidden');
+      playTone('tap');
+      switchMission(currentMission);
+    });
+
+    document.getElementById('btn-play-again').addEventListener('click', () => {
+      clearProgress(); isFinished = true; window.location.reload();
+    });
+
     if ('serviceWorker' in navigator) {
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (refreshing || (idx > 0 && !isFinished)) return;
+        if (refreshing || hasActiveProgress()) return;
         refreshing = true;
         window.location.reload();
       });
@@ -162,6 +1158,7 @@
         }).catch(() => {});
       });
     }
+
     (function setupDynamicVersioning() {
       const btn = document.getElementById('btn-dad-refresh');
       let currentVer = '', tapTimer = null, tapCount = 0, updating = false;
@@ -175,8 +1172,17 @@
         } catch (_) {}
         window.location.replace(window.location.pathname + '?v=' + encodeURIComponent(latest || 'latest') + '&t=' + Date.now());
       }
-      fetchLatestVersion().then((ver) => { if (!ver) return; currentVer = ver; if (btn) btn.textContent = ver; const stored = localStorage.getItem('ari_app_version'); if (stored && stored !== ver) { localStorage.setItem('ari_app_version', ver); if (idx === 0 || isFinished) forceHardUpdate(); } else if (!stored) localStorage.setItem('ari_app_version', ver); }).catch(() => { if (btn) btn.textContent = localStorage.getItem('ari_app_version') || 'v?'; });
-      btn?.addEventListener('click', () => { if (updating) return; tapCount++; if (tapCount === 1) { btn.textContent = (currentVer || 'v?') + ' • 1/2'; tapTimer = setTimeout(() => { tapCount = 0; if (!updating) btn.textContent = currentVer || 'v?'; }, 800); } else if (tapCount >= 2) { clearTimeout(tapTimer); tapCount = 0; forceHardUpdate(); } });
+      fetchLatestVersion().then((ver) => {
+        if (!ver) return; currentVer = ver; if (btn) btn.textContent = ver;
+        const stored = localStorage.getItem('ari_app_version');
+        if (stored && stored !== ver) { localStorage.setItem('ari_app_version', ver); if (!hasActiveProgress()) forceHardUpdate(); }
+        else if (!stored) localStorage.setItem('ari_app_version', ver);
+      }).catch(() => { if (btn) btn.textContent = localStorage.getItem('ari_app_version') || 'v?'; });
+      btn?.addEventListener('click', () => {
+        if (updating) return; tapCount++;
+        if (tapCount === 1) { btn.textContent = (currentVer || 'v?') + ' • 1/2'; tapTimer = setTimeout(() => { tapCount = 0; if (!updating) btn.textContent = currentVer || 'v?'; }, 800); }
+        else if (tapCount >= 2) { clearTimeout(tapTimer); tapCount = 0; forceHardUpdate(); }
+      });
     })();
   </script>
 </body>
