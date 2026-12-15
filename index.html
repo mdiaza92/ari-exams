@@ -307,9 +307,12 @@
         </div>
       </div>
 
-      <button type="button" id="btn-narrar-todo" class="btn-audio-hero" aria-label="Escuchar toda la agenda de juegos">
-        <span aria-hidden="true">🔊</span>
-      </button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button type="button" id="btn-dad-refresh" title="Mantener 1.5s o doble toque para actualizar" aria-label="Versión v10, mantener presionado para forzar actualización" style="min-width:48px; min-height:48px; padding:6px 10px; border-radius:14px; border:2px solid rgba(255,255,255,0.45); background:rgba(255,255,255,0.16); color:#ffffff; font-size:0.85rem; font-weight:800; cursor:pointer;">v10</button>
+        <button type="button" id="btn-narrar-todo" class="btn-audio-hero" aria-label="Escuchar toda la agenda de juegos">
+          <span aria-hidden="true">🔊</span>
+        </button>
+      </div>
     </header>
 
     <section class="days-grid" aria-label="Evaluaciones de la semana">
@@ -475,6 +478,7 @@
       });
     });
 
+    let swReg = null;
     if ('serviceWorker' in navigator) {
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -483,7 +487,8 @@
         window.location.reload();
       });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).then((registration) => {
+        navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then((registration) => {
+          swReg = registration;
           registration.update().catch(() => {});
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') registration.update().catch(() => {});
@@ -491,6 +496,32 @@
         }).catch(() => {});
       });
     }
+
+    (function setupDadRefresh() {
+      const btn = document.getElementById('btn-dad-refresh');
+      if (!btn) return;
+      let holdTimer = null;
+      let lastTap = 0;
+      async function forceUpdateAll() {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+          if (swReg) await swReg.update();
+        } catch (_) {}
+        window.location.reload();
+      }
+      btn.addEventListener('pointerdown', () => {
+        holdTimer = setTimeout(forceUpdateAll, 1500);
+      });
+      const cancelHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+      btn.addEventListener('pointerup', cancelHold);
+      btn.addEventListener('pointercancel', cancelHold);
+      btn.addEventListener('click', () => {
+        const now = Date.now();
+        if (now - lastTap < 350) forceUpdateAll();
+        lastTap = now;
+      });
+    })();
   </script>
 </body>
 </html>
