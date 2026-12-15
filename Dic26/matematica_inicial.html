@@ -1806,8 +1806,20 @@
     });
 
     if ('serviceWorker' in navigator) {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        if (completedMissions.size > 0 && !isFinished) return;
+        refreshing = true;
+        window.location.reload();
+      });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+        navigator.serviceWorker.register('../sw.js', { scope: '../' }).then((registration) => {
+          registration.update().catch(() => {});
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') registration.update().catch(() => {});
+          });
+        }).catch(() => {});
       });
     }
   </script>

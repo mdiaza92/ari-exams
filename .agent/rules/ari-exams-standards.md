@@ -51,3 +51,6 @@ Reglas obligatorias aplicables automáticamente a cualquier tarea dentro de este
   - `../manifest.json`
   - Registro de `../sw.js` con `{ scope: '../' }`
 - Cada vez que se agregue o modifique un HTML, actualizar `index.html` y añadir el archivo al arreglo `ASSETS` de `sw.js` incrementando `CACHE_NAME`.
+- **Auto-actualización transparente PWA (`standalone`):**
+  - Guardar el objeto `registration` al registrar `sw.js` y ejecutar `registration.update()` al cargar la página y cada vez que `document.visibilityState === 'visible'`.
+  - Escuchar `navigator.serviceWorker.addEventListener('controllerchange', ...)` con bandera `refreshing = false` para recargar automáticamente (`window.location.reload()`) solo cuando no haya un reto activo con progreso sin terminar (o inmediatamente en `index.html`).
