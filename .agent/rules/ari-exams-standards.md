@@ -21,6 +21,7 @@ Reglas obligatorias aplicables automáticamente a cualquier tarea dentro de este
 ## 3. Ergonomía Táctil, Tablet-First y Accesibilidad
 - **Ergonomía Tablet-First (Portrait `768x1024` y Landscape `1024x768` / `1280x800`):**
   - Diseño fluido adaptable a rotación vertical y horizontal (`min-height: 100dvh`, contenedores flex/grid adaptativos sin scroll horizontal ni corte vertical de los `<canvas>`).
+  - Las secciones estructuradas de evaluación deben contener **5 preguntas progresivas por bloque** (`1/5` a `5/5` con insignias visuales `⚪` -> `⭐`), y las secuencias de `1` a `10` deben renderizarse en **2 filas de 5 nodos (`>= 80x80 px`)** en tablet (`1–5` arriba, `6–10` abajo con conector `⤵️`).
   - Bloqueo de gestos accidentales de tablet: `-webkit-touch-callout: none`, `user-select: none`, `overscroll-behavior: contain` (evita pull-to-refresh accidental en pizarras) y `touch-action: none` obligatorio en zonas de arrastre y trazo `<canvas>`.
   - Targets táctiles amplios (`>= 84x84 px`) con bordes redondeados (`border-radius >= 20px`) y separación mínima (`gap >= 12px`) pensados para dedos pequeños en pantalla táctil.
 - **Protección Anti-Toques Accidentales:**
