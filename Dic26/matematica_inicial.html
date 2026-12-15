@@ -151,8 +151,11 @@
     }
 
     .dock-btn .dock-icon { font-size: 2rem; line-height: 1; }
+    .dock-btn { position: relative; }
     .dock-btn.active { background: linear-gradient(135deg, var(--violet), var(--pink)); color: #ffffff; border-color: #fde047; box-shadow: 0 5px 0 var(--violet-dark); }
     .dock-btn.done { background: #d1fae5; border-color: var(--emerald); color: #065f46; }
+    .dock-btn.locked { opacity: 0.55; cursor: not-allowed; }
+    .dock-lock { position: absolute; top: 4px; right: 6px; font-size: 0.95rem; line-height: 1; }
 
     .stage {
       background: rgba(255, 255, 255, 0.96);
@@ -514,10 +517,10 @@
 
     <nav class="mission-dock" aria-label="Misiones de Matemática">
       <button type="button" class="dock-btn active" data-mission="1"><span class="dock-icon" aria-hidden="true">🐛</span><span>1</span></button>
-      <button type="button" class="dock-btn" data-mission="2"><span class="dock-icon" aria-hidden="true">➕</span><span>2</span></button>
-      <button type="button" class="dock-btn" data-mission="3"><span class="dock-icon" aria-hidden="true">📊</span><span>3</span></button>
-      <button type="button" class="dock-btn" data-mission="4"><span class="dock-icon" aria-hidden="true">✏️</span><span>4</span></button>
-      <button type="button" class="dock-btn" data-mission="5"><span class="dock-icon" aria-hidden="true">🎤</span><span>5</span></button>
+      <button type="button" class="dock-btn locked" data-mission="2" aria-disabled="true"><span class="dock-lock" aria-hidden="true">🔒</span><span class="dock-icon" aria-hidden="true">➕</span><span>2</span></button>
+      <button type="button" class="dock-btn locked" data-mission="3" aria-disabled="true"><span class="dock-lock" aria-hidden="true">🔒</span><span class="dock-icon" aria-hidden="true">📊</span><span>3</span></button>
+      <button type="button" class="dock-btn locked" data-mission="4" aria-disabled="true"><span class="dock-lock" aria-hidden="true">🔒</span><span class="dock-icon" aria-hidden="true">✏️</span><span>4</span></button>
+      <button type="button" class="dock-btn locked" data-mission="5" aria-disabled="true"><span class="dock-lock" aria-hidden="true">🔒</span><span class="dock-icon" aria-hidden="true">🎤</span><span>5</span></button>
     </nav>
 
     <section class="stage">
@@ -672,15 +675,30 @@
     const completedMissions = new Set();
     const questionIdx = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
     let currentMission = 1;
+    let maxUnlockedMission = 1;
     let isFinished = false;
+
+    function updateDockState() {
+      document.querySelectorAll('.dock-btn').forEach((b) => {
+        const m = Number(b.dataset.mission);
+        const locked = m > maxUnlockedMission;
+        b.classList.toggle('locked', locked);
+        b.classList.toggle('done', completedMissions.has(m));
+        b.classList.toggle('active', m === currentMission);
+        if (locked) b.setAttribute('aria-disabled', 'true');
+        else b.removeAttribute('aria-disabled');
+        const lockEl = b.querySelector('.dock-lock');
+        if (lockEl) lockEl.style.display = locked ? 'inline' : 'none';
+      });
+    }
 
     function saveProgress() {
       if (isFinished) return;
-      const hasAnyProgress = completedMissions.size > 0 || Object.values(questionIdx).some((q) => q > 0);
+      const hasAnyProgress = completedMissions.size > 0 || maxUnlockedMission > 1 || Object.values(questionIdx).some((q) => q > 0);
       if (!hasAnyProgress) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          state: { completedMissions: [...completedMissions], currentMission, questionIdx },
+          state: { completedMissions: [...completedMissions], currentMission, maxUnlockedMission, questionIdx },
           expiresAt: Date.now() + TTL_MS
         }));
       } catch (_) {}
@@ -841,8 +859,8 @@
       if (!completedMissions.has(num)) {
         completedMissions.add(num);
         document.getElementById('star-count').textContent = completedMissions.size;
-        const btn = document.querySelector(`.dock-btn[data-mission="${num}"]`);
-        if (btn) btn.classList.add('done');
+        if (num < 5 && maxUnlockedMission < num + 1) maxUnlockedMission = num + 1;
+        updateDockState();
         InactivityHintEngine.stop();
         launchFireworks(false);
       }
@@ -855,22 +873,44 @@
         speak('¡Bravo Arelice! ¡Completaste todas las misiones de Matemática!');
       } else {
         saveProgress();
-        const nextM = num < 5 ? num + 1 : 1;
-        setTimeout(() => { if (!isFinished && !completedMissions.has(nextM)) switchMission(nextM); }, 1500);
+        const nextM = num + 1;
+        let advanced = false;
+        const advanceNow = () => {
+          if (advanced || isFinished) return;
+          advanced = true;
+          switchMission(nextM);
+        };
+        setTimeout(advanceNow, 2600);
+        speak('¡Excelente Arelice! ¡Misión completada! Vamos a la siguiente aventura.', () => {
+          setTimeout(advanceNow, 350);
+        });
+        setTimeout(advanceNow, 3200);
       }
     }
 
     function switchMission(num) {
+      if (num > maxUnlockedMission) return;
       currentMission = num;
       InactivityHintEngine.resetForNewMission();
       document.getElementById('celebration').classList.remove('active');
       document.querySelectorAll('.mission-panel').forEach((p) => p.classList.remove('active'));
       document.getElementById(`mission-${num}`).classList.add('active');
-      document.querySelectorAll('.dock-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.mission) === num));
+      updateDockState();
       speak(MISSION_PROMPTS[num], () => InactivityHintEngine.schedule(InactivityHintEngine.INITIAL_DELAY));
     }
 
-    document.querySelectorAll('.dock-btn').forEach((btn) => btn.addEventListener('click', () => switchMission(Number(btn.dataset.mission))));
+    document.querySelectorAll('.dock-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetM = Number(btn.dataset.mission);
+        if (targetM > maxUnlockedMission) {
+          playTone('tap');
+          navigator.vibrate?.(40);
+          speak('¡Primero terminemos esta misión con Rumi y Paw Patrol para abrir la siguiente!');
+          return;
+        }
+        switchMission(targetM);
+      });
+    });
     document.getElementById('btn-voice-main').addEventListener('click', () => { playTone('tap'); speak(MISSION_PROMPTS[currentMission]); });
 
     /* ============ MISIÓN 1: GUSANO NUMÉRICO (5 PREGUNTAS, INCLUYE 1 AL 10 EN 2 FILAS) ============ */
@@ -1320,17 +1360,15 @@
     const restored = loadProgress();
     if (restored) {
       if (restored.questionIdx) Object.assign(questionIdx, restored.questionIdx);
+      if (typeof restored.maxUnlockedMission === 'number') maxUnlockedMission = restored.maxUnlockedMission;
       if (Array.isArray(restored.completedMissions)) {
-        restored.completedMissions.forEach((m) => {
-          completedMissions.add(m);
-          const btn = document.querySelector(`.dock-btn[data-mission="${m}"]`);
-          if (btn) btn.classList.add('done');
-        });
+        restored.completedMissions.forEach((m) => completedMissions.add(m));
         document.getElementById('star-count').textContent = completedMissions.size;
       }
-      if (restored.currentMission) currentMission = restored.currentMission;
+      if (restored.currentMission && restored.currentMission <= maxUnlockedMission) currentMission = restored.currentMission;
     }
 
+    updateDockState();
     renderMission1();
     renderMission2();
     renderMission3();
