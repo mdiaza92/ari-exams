@@ -44,7 +44,16 @@
     </header>
     <section id="stage" class="stage"></section>
   </main>
+  <canvas id="fireworks-canvas" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;"></canvas>
   <script>
+    function launchFireworks() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const fw = document.getElementById('fireworks-canvas'); const fCtx = fw.getContext('2d');
+      fw.width = window.innerWidth; fw.height = window.innerHeight;
+      const colors = ['#fde047','#ec4899','#7c3aed','#38bdf8','#10b981']; const ps = [];
+      for (let b=0;b<3;b++) for (let i=0;i<24;i++) { const a=(Math.PI*2*i)/24, s=2.5+Math.random()*5; ps.push({x:fw.width*(0.25+0.25*b),y:fw.height*0.35,vx:Math.cos(a)*s,vy:Math.sin(a)*s,alpha:1,c:colors[(i+b)%colors.length]}); }
+      (function tick() { fCtx.clearRect(0,0,fw.width,fw.height); let ok=false; ps.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.12; p.alpha-=0.02; if(p.alpha>0){ ok=true; fCtx.globalAlpha=p.alpha; fCtx.fillStyle=p.c; fCtx.beginPath(); fCtx.arc(p.x,p.y,4,0,Math.PI*2); fCtx.fill(); }}); if(ok) requestAnimationFrame(tick); else fCtx.clearRect(0,0,fw.width,fw.height); })();
+    }
     const CHALLENGES = [
       { icon: '🐝', q: 'Toca la vocal A de Abeja y Arelice.', opts: [{ e: '🅰️', t: 'A', ok: true }, { e: '🅾️', t: 'O', ok: false }] },
       { icon: '🐘', q: 'Toca la vocal E de Elefante.', opts: [{ e: '🇪', t: 'E', ok: true }, { e: '🇺', t: 'U', ok: false }] },
@@ -67,7 +76,7 @@
     function render() {
       const stage = document.getElementById('stage');
       if (idx >= CHALLENGES.length) {
-        isFinished = true; clearProgress();
+        isFinished = true; clearProgress(); launchFireworks();
         stage.innerHTML = `<div class="prompt-emoji">🎉🗣️⭐</div><h1 class="prompt-title">¡Bravo Arelice! Completaste Comunicación</h1><div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;"><a href="../index.html" class="btn-back" style="background:#7c3aed;">🏠 Volver a la Agenda</a><button type="button" id="btn-play-again" class="btn-back" style="background:#10b981;border:none;cursor:pointer;">🔄 Volver a jugar</button></div>`;
         document.getElementById('btn-play-again').addEventListener('click', () => { clearProgress(); isFinished = true; location.reload(); });
         speak('¡Bravo Arelice! Completaste Comunicación.');

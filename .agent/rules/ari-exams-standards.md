@@ -6,9 +6,17 @@ Reglas obligatorias aplicables automáticamente a cualquier tarea dentro de este
 - **Alumna:** Arelice (3 años – Nivel Inicial).
 - **Pedagogía:** Cero lectura requerida, cero texto largo en pantalla y cero notas vigesimales (`0-20`). Todo reto debe guiarse con íconos, ilustraciones, color y voz.
 
-## 2. Identidad Visual y Temática
+## 2. Identidad Visual, Rigor Matemático y Temática
 - **Personajes:** **Rumi (HUNTR/X)** y **Paw Patrol** mediante SVG inline propios y emojis grandes de `3em` a `5em`.
 - **Paleta de alto contraste:** `#7c3aed` (violeta), `#ec4899` (magenta), `#f59e0b` (ámbar), `#0284c7` (azul cielo), `#10b981` (verde esmeralda).
+- **Rigor Matemático Estricto (Unidades Claras):**
+  - Toda suma o conteo debe cumplir `cantidad_izquierda + cantidad_derecha === respuesta_correcta` sin excepciones.
+  - **Prohibido usar el emoji de huella (`🐾`) como unidad contable en sumas** (contiene 4 almohadillas/deditos y confunde a niños de 3 años). Usar exclusivamente figuras unitarias inequívocas (`⭐`, `🍎`, `🎤`, `🦴`, `💖`) con separación amplia (`gap >= 14px`).
+- **Fuegos Artificiales Reales por Etapa/Misión:**
+  - Implementar un motor `<canvas>` fullscreen (`pointer-events: none`) con partículas luminosas, estelas de colores, destellos sonoros en `AudioContext` y felicitación por voz cada vez que Arelice complete una etapa/misión y en la celebración final, respetando `@media (prefers-reduced-motion: reduce)`.
+- **Cero Spoilers / Pistas Obvias:**
+  - En el modal de pizarra mágica no se pre-dibuja la guía punteada de la respuesta correcta; mostrar 4 botones numéricos candidatos para que Arelice cuente, elija y recién trace el número elegido.
+  - En conteos y gráficos de barras no revelar la cantidad exacta por voz ni bloquear preventivamente opciones mayores; permitir elegir/trazar libremente y validar al confirmar (`✅`).
 
 ## 3. Ergonomía Táctil, Tablet-First y Accesibilidad
 - **Ergonomía Tablet-First (Portrait `768x1024` y Landscape `1024x768` / `1280x800`):**
