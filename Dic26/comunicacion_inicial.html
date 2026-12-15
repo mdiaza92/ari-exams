@@ -112,7 +112,9 @@
     window.triggerInactivityHint = () => InactivityHintEngine.trigger();
     ['pointerdown', 'touchstart'].forEach((e) => document.addEventListener(e, () => InactivityHintEngine.onUserActivity(), { capture: true, passive: true }));
     function tone(ok) { try { const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(); const g = c.createGain(); o.type = 'triangle'; o.frequency.value = ok ? 660 : 280; g.gain.setValueAtTime(0.14, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); } catch (_) {} }
+    let stepLocked = false;
     function render() {
+      stepLocked = false;
       const stage = document.getElementById('stage');
       if (idx >= CHALLENGES.length) {
         isFinished = true; clearProgress(); launchFireworks();
@@ -129,7 +131,8 @@
         b.type = 'button'; b.className = 'opt-btn';
         b.innerHTML = `<span aria-hidden="true">${o.e}</span><span class="lbl">${o.t}</span>`;
         b.addEventListener('click', () => {
-          if (o.ok) { b.classList.add('ok'); tone(true); navigator.vibrate?.(40); idx++; document.getElementById('stars').textContent = idx; saveProgress(); speak('¡Súper bien!'); setTimeout(render, 850); }
+          if (stepLocked) return;
+          if (o.ok) { stepLocked = true; b.classList.add('ok'); tone(true); navigator.vibrate?.(40); idx++; document.getElementById('stars').textContent = idx; saveProgress(); speak('¡Súper bien!'); setTimeout(render, 850); }
           else { b.classList.add('try'); tone(false); speak('Escucha bien e intenta otra vez.'); }
         });
         grid.appendChild(b);

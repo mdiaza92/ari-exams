@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ari-exams-cache-v10';
+const CACHE_NAME = 'ari-exams-cache-v12';
 
 const ASSETS = [
   './index.html',

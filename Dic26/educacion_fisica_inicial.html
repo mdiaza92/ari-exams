@@ -108,7 +108,9 @@
     window.triggerInactivityHint = () => InactivityHintEngine.trigger();
     ['pointerdown', 'touchstart'].forEach((e) => document.addEventListener(e, () => InactivityHintEngine.onUserActivity(), { capture: true, passive: true }));
     function tone() { try { const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(); const g = c.createGain(); o.type = 'triangle'; o.frequency.value = 700; g.gain.setValueAtTime(0.14, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); } catch (_) {} }
+    let stepLocked = false;
     function render() {
+      stepLocked = false;
       const stage = document.getElementById('stage');
       if (idx >= CHALLENGES.length) {
         isFinished = true; clearProgress(); launchFireworks();
@@ -120,6 +122,8 @@
       const ch = CHALLENGES[idx];
       stage.innerHTML = `<div class="prompt-emoji" aria-hidden="true">${ch.icon}</div><h1 class="prompt-title">${ch.q}</h1><button type="button" id="btn-ok" class="btn-done-action">✅ ¡Lo logré!</button>`;
       document.getElementById('btn-ok').addEventListener('click', () => {
+        if (stepLocked) return;
+        stepLocked = true;
         tone(); navigator.vibrate?.(50); idx++; document.getElementById('stars').textContent = idx; saveProgress();
         speak('¡Qué bien te mueves Arelice!'); setTimeout(render, 850);
       });
