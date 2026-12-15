@@ -33,8 +33,14 @@ Reglas obligatorias aplicables automáticamente a cualquier tarea dentro de este
 - Soporte obligatorio para `@media (prefers-reduced-motion: reduce)` (y `@media (prefers-reduced-motion: no-preference)` para animaciones decorativas).
 - Uso de `<dialog>` nativo con `showModal()` y `overscroll-behavior: contain` en `dialog:modal` y `dialog::backdrop` para modales.
 
-## 4. Audio y Háptica Nativa (Zero External Assets)
+## 4. Audio, Pistas por Inactividad y Háptica Nativa (Zero External Assets)
 - Narración automática al cargar cada reto y bajo demanda mediante botón gigante `🔊` usando `window.speechSynthesis` (`lang = 'es-PE'`, `rate = 0.92`, `pitch = 1.18`).
+- **Pistas Auditivas por Inactividad (`5s` sin spoiler):**
+  - Implementar `InactivityHintEngine` que inicie una cuenta regresiva de `5000 ms` al finalizar la consigna inicial (`onend` + fallback timeout).
+  - Reiniciar el reloj ante cualquier interacción (`pointerdown`, `touchstart`, `click`, cambio de reto).
+  - Pausar automáticamente si el reto ya fue completado, en la pantalla final o mientras `speechSynthesis.speaking` esté activo.
+  - Anti-spam: esperar `10000 ms` tras la primera pista antes de emitir la segunda, con máximo `2` pistas rotativas por reto y destello visual suave (respetando `prefers-reduced-motion`).
+  - **Cero spoiler:** Prohibido decir el número, opción o respuesta correcta; solo orientar la acción física o el conteo con Rumi y Paw Patrol.
 - Efectos sonoros positivos, de toque y de alerta sintetizados vía `AudioContext` nativo (prohibido depender de archivos `.mp3` o CDNs externos).
 - Retroalimentación háptica con `navigator.vibrate`.
 

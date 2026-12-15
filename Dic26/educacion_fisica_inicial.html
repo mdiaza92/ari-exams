@@ -26,7 +26,10 @@
     @media (prefers-reduced-motion: no-preference) {
       .prompt-emoji { animation: gentleFloat 2.2s ease-in-out infinite; }
       @keyframes gentleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+      .hint-glow { animation: hintPulse 0.9s ease-in-out 2; }
+      @keyframes hintPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } 50% { box-shadow: 0 0 0 8px rgba(245,158,11,0.55); } }
     }
+    @media (prefers-reduced-motion: reduce) { .hint-glow { outline: 5px solid #f59e0b; } }
   </style>
 </head>
 <body>
@@ -67,7 +70,25 @@
     function loadProgress() { try { const r = localStorage.getItem(STORAGE_KEY); if (!r) return null; const p = JSON.parse(r); if (!p || Date.now() >= p.expiresAt) { localStorage.removeItem(STORAGE_KEY); return null; } return p.state; } catch (_) { return null; } }
     window.addEventListener('beforeunload', (e) => { if (idx > 0 && !isFinished) { e.preventDefault(); e.returnValue = ''; } });
     document.querySelectorAll('a.btn-back[href="../index.html"]').forEach((l) => l.addEventListener('click', (e) => { if (idx > 0 && !isFinished && !window.confirm('¿Seguro que quieres salir del juego de Arelice?')) e.preventDefault(); }));
-    function speak(t) { if ('speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-PE'; u.rate = 0.92; u.pitch = 1.18; speechSynthesis.speak(u); } }
+    function speak(t, onDone) { if (!('speechSynthesis' in window)) { if (onDone) setTimeout(onDone, 400); return; } speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-PE'; u.rate = 0.92; u.pitch = 1.18; let d=false; const f=()=>{ if(!d){d=true; if(onDone) onDone();} }; u.onend=f; u.onerror=f; speechSynthesis.speak(u); if(onDone) setTimeout(f, Math.max(1800, Math.min(4500, t.length*55))); }
+    const HINTS = ['¡Tú puedes Arelice! Haz el movimiento y luego toca el botón verde.', 'Cuando estés lista, presiona el botón verde de ¡Lo logré!'];
+    const InactivityHintEngine = {
+      timerId: null, hintCount: 0, MAX_HINTS: 2, INITIAL_DELAY: 5000, REPEAT_DELAY: 10000, lastHintText: '',
+      stop() { if (this.timerId) { clearTimeout(this.timerId); this.timerId = null; } },
+      reset() { this.hintCount = 0; this.stop(); },
+      schedule(ms) { this.stop(); if (isFinished || this.hintCount >= this.MAX_HINTS) return; this.timerId = setTimeout(() => this.trigger(), ms); },
+      onUserActivity() { if (isFinished) { this.stop(); return; } if (this.hintCount < this.MAX_HINTS) this.schedule(this.hintCount === 0 ? this.INITIAL_DELAY : this.REPEAT_DELAY); },
+      trigger() {
+        if (isFinished || this.hintCount >= this.MAX_HINTS) return;
+        if (window.speechSynthesis?.speaking) { this.schedule(1500); return; }
+        const text = HINTS[this.hintCount % HINTS.length];
+        this.hintCount++; this.lastHintText = text;
+        const el = document.getElementById('btn-ok'); if (el) { el.classList.add('hint-glow'); setTimeout(() => el.classList.remove('hint-glow'), 2000); }
+        speak(text, () => { if (this.hintCount < this.MAX_HINTS && !isFinished) this.schedule(this.REPEAT_DELAY); });
+      }
+    };
+    window.InactivityHintEngine = InactivityHintEngine;
+    ['pointerdown', 'touchstart', 'click'].forEach((e) => document.addEventListener(e, () => InactivityHintEngine.onUserActivity(), { passive: true }));
     function tone() { try { const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(); const g = c.createGain(); o.type = 'triangle'; o.frequency.value = 700; g.gain.setValueAtTime(0.14, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); } catch (_) {} }
     function render() {
       const stage = document.getElementById('stage');
@@ -84,7 +105,8 @@
         tone(); navigator.vibrate?.(50); idx++; document.getElementById('stars').textContent = idx; saveProgress();
         speak('¡Qué bien te mueves Arelice!'); setTimeout(render, 850);
       });
-      speak(ch.q);
+      InactivityHintEngine.reset();
+      speak(ch.q, () => InactivityHintEngine.schedule(InactivityHintEngine.INITIAL_DELAY));
     }
     document.getElementById('btn-voice').addEventListener('click', () => { if (idx < CHALLENGES.length) speak(CHALLENGES[idx].q); });
     const restored = loadProgress();

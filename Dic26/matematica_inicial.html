@@ -768,6 +768,19 @@
         0%, 100% { transform: translateY(0); }
         50% { transform: translateY(-8px); }
       }
+      .hint-glow {
+        animation: hintPulse 0.9s ease-in-out 2;
+      }
+      @keyframes hintPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.55); }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hint-glow {
+        outline: 5px solid #f59e0b;
+      }
     }
   </style>
 </head>
@@ -934,14 +947,29 @@
   <script>
     const NUM_WORDS = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
 
-    function speak(text) {
-      if (!('speechSynthesis' in window)) return;
+    function speak(text, onFinished) {
+      if (!('speechSynthesis' in window)) {
+        if (onFinished) setTimeout(onFinished, 400);
+        return;
+      }
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'es-PE';
       u.rate = 0.92;
       u.pitch = 1.18;
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        if (onFinished) onFinished();
+      };
+      u.onend = finish;
+      u.onerror = finish;
       window.speechSynthesis.speak(u);
+      // Fallback por si el navegador no dispara onend
+      if (onFinished) {
+        setTimeout(finish, Math.max(1800, Math.min(4500, text.length * 55)));
+      }
     }
 
     function playTone(type) {
@@ -1079,16 +1107,123 @@
       requestAnimationFrame(tick);
     }
 
+    const MISSION_HINTS = {
+      1: [
+        { text: '¡Vamos Arelice! Mira qué número está antes del espacio vacío en el gusano y busca abajo el que sigue.', target: '#caterpillar' },
+        { text: 'Toca los números amarillos de abajo para escuchar cómo se llaman y encuentra el que falta.', target: '#chips-tray' }
+      ],
+      2: [
+        { text: '¡Rumi te anima! Toca cada dibujito para contarlos todos juntos de izquierda a derecha.', target: '#sums-list' },
+        { text: 'Cuando termines de contar todos los dibujitos de la fila, toca el cuadro morado con el lápiz.', target: '#sums-list' }
+      ],
+      3: [
+        { text: '¡La patrulla Paw Patrol te ayuda! Toca los dibujitos de la izquierda para contar cuántos hay de cada uno.', target: '#mixed-items' },
+        { text: 'Pinta los cuadritos de abajo hacia arriba según lo que contaste y luego toca el cuadro de abajo.', target: '#chart-cols' }
+      ],
+      4: [
+        { text: 'Primero pasa tu dedito sobre los puntitos del lado izquierdo para dibujar el número.', target: '#m4-trace-canvas' },
+        { text: 'Ahora toca el cuadro blanco de la derecha para poner tus figuritas favoritas.', target: '#m4-sticker-canvas' }
+      ],
+      5: [
+        { text: 'Cuenta con tu dedito cuántos micrófonos de Rumi hay a la izquierda.', target: '.mics-box' },
+        { text: 'Ahora repasa los números de la derecha empezando desde el uno hasta llegar a esa cantidad.', target: '#seq-list' }
+      ]
+    };
+
+    const InactivityHintEngine = {
+      timerId: null,
+      hintCount: 0,
+      MAX_HINTS: 2,
+      INITIAL_DELAY: 5000,
+      REPEAT_DELAY: 10000,
+      lastHintText: '',
+
+      stop() {
+        if (this.timerId) {
+          clearTimeout(this.timerId);
+          this.timerId = null;
+        }
+      },
+
+      schedule(delayMs) {
+        this.stop();
+        if (isFinished || completedMissions.has(currentMission)) return;
+        if (this.hintCount >= this.MAX_HINTS) return;
+        this.timerId = setTimeout(() => this.trigger(), delayMs);
+      },
+
+      resetForNewMission() {
+        this.hintCount = 0;
+        this.stop();
+      },
+
+      onUserActivity() {
+        if (isFinished || completedMissions.has(currentMission)) {
+          this.stop();
+          return;
+        }
+        if (this.hintCount < this.MAX_HINTS) {
+          this.schedule(this.hintCount === 0 ? this.INITIAL_DELAY : this.REPEAT_DELAY);
+        }
+      },
+
+      trigger() {
+        if (isFinished || completedMissions.has(currentMission)) return;
+        if (window.speechSynthesis?.speaking) {
+          this.schedule(1500);
+          return;
+        }
+        if (this.hintCount >= this.MAX_HINTS) return;
+
+        let hintText = '';
+        let targetSel = null;
+        if (pizarraModal && pizarraModal.open) {
+          hintText = 'Elige arriba el número que contaste y luego repásalo con tu dedito.';
+          targetSel = '#pizarra-candidates';
+        } else {
+          const bank = MISSION_HINTS[currentMission] || [];
+          const item = bank[this.hintCount % bank.length];
+          if (!item) return;
+          hintText = item.text;
+          targetSel = item.target;
+        }
+
+        this.hintCount++;
+        this.lastHintText = hintText;
+        if (targetSel) {
+          const el = document.querySelector(targetSel);
+          if (el) {
+            el.classList.remove('hint-glow');
+            void el.offsetWidth;
+            el.classList.add('hint-glow');
+            setTimeout(() => el.classList.remove('hint-glow'), 2000);
+          }
+        }
+        speak(hintText, () => {
+          if (this.hintCount < this.MAX_HINTS && !isFinished && !completedMissions.has(currentMission)) {
+            this.schedule(this.REPEAT_DELAY);
+          }
+        });
+      }
+    };
+    window.InactivityHintEngine = InactivityHintEngine;
+
+    ['pointerdown', 'touchstart', 'click'].forEach((evt) => {
+      document.addEventListener(evt, () => InactivityHintEngine.onUserActivity(), { passive: true });
+    });
+
     function markMissionDone(num) {
       if (!completedMissions.has(num)) {
         completedMissions.add(num);
         document.getElementById('star-count').textContent = completedMissions.size;
         const btn = document.querySelector(`.dock-btn[data-mission="${num}"]`);
         if (btn) btn.classList.add('done');
+        InactivityHintEngine.stop();
         launchFireworks();
       }
       if (completedMissions.size === 5) {
         isFinished = true;
+        InactivityHintEngine.stop();
         clearProgress();
         document.querySelectorAll('.mission-panel').forEach((p) => p.classList.remove('active'));
         document.getElementById('celebration').classList.add('active');
@@ -1100,13 +1235,14 @@
 
     function switchMission(num) {
       currentMission = num;
+      InactivityHintEngine.resetForNewMission();
       document.getElementById('celebration').classList.remove('active');
       document.querySelectorAll('.mission-panel').forEach((p) => p.classList.remove('active'));
       document.getElementById(`mission-${num}`).classList.add('active');
       document.querySelectorAll('.dock-btn').forEach((b) => {
         b.classList.toggle('active', Number(b.dataset.mission) === num);
       });
-      speak(MISSION_PROMPTS[num]);
+      speak(MISSION_PROMPTS[num], () => InactivityHintEngine.schedule(InactivityHintEngine.INITIAL_DELAY));
     }
 
     document.querySelectorAll('.dock-btn').forEach((btn) => {
@@ -1651,6 +1787,7 @@
     renderMission2();
     renderMission3();
     renderMission5();
+    speak(MISSION_PROMPTS[currentMission], () => InactivityHintEngine.schedule(InactivityHintEngine.INITIAL_DELAY));
 
     const restored = loadProgress();
     if (restored && Array.isArray(restored.completedMissions)) {
