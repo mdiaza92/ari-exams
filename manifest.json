@@ -1,0 +1,26 @@
+{
+  "name": "Ari Exams - Arelice 3 Años",
+  "short_name": "AriExams",
+  "description": "Portal de evaluaciones y juegos interactivos PWA - Inicial 3 años (Arelice)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3e8ff",
+  "theme_color": "#7c3aed",
+  "lang": "es-PE",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='42' fill='url(%23g)'/%3E%3Ccircle cx='96' cy='96' r='64' fill='%23fef08a' opacity='0.25'/%3E%3Cpath d='M96 34l16 34 38 5-27 26 7 38-34-18-34 18 7-38-27-26 38-5z' fill='%23fde047' stroke='%23ffffff' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='96' cy='148' r='10' fill='%23ffffff'/%3E%3Ccircle cx='72' cy='138' r='7' fill='%23ffffff'/%3E%3Ccircle cx='120' cy='138' r='7' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ccircle cx='256' cy='256' r='172' fill='%23fef08a' opacity='0.22'/%3E%3Cpath d='M256 88l44 90 100 14-72 70 17 99-89-47-89 47 17-99-72-70 100-14z' fill='%23fde047' stroke='%23ffffff' stroke-width='12' stroke-linejoin='round'/%3E%3Ccircle cx='256' cy='396' r='26' fill='%23ffffff'/%3E%3Ccircle cx='192' cy='368' r='18' fill='%23ffffff'/%3E%3Ccircle cx='320' cy='368' r='18' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

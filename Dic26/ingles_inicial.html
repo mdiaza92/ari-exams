@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7c3aed">
+  <title>Inglés - Arelice 3 Años</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c3aed'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+  <style>
+    :root { --primary: #7c3aed; --sky: #0284c7; --emerald: #10b981; --accent: #f59e0b; --text: #1e1b4b; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(160deg, #ede9fe, #e0f2fe); color: var(--text); min-height: 100dvh; padding: max(12px, env(safe-area-inset-top)) 12px 24px; }
+    .app { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .topbar { background: #fff; border-radius: 24px; padding: 12px 16px; border: 4px solid #ddd6fe; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .btn-back { min-width: 80px; min-height: 80px; padding: 12px 18px; border-radius: 22px; background: var(--sky); color: #fff; text-decoration: none; font-size: 1.1rem; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
+    .star-pill { min-height: 80px; min-width: 120px; padding: 10px 18px; border-radius: 22px; background: #fef3c7; border: 3px solid var(--accent); font-size: 1.5rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-voice { min-width: 84px; min-height: 84px; border-radius: 22px; border: none; background: linear-gradient(135deg, var(--primary), #ec4899); color: #fff; font-size: 2.2rem; cursor: pointer; }
+    .stage { background: #fff; border-radius: 28px; border: 4px solid #ddd6fe; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+    .prompt-emoji { font-size: 4.5rem; line-height: 1; }
+    .prompt-title { margin: 0; font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 900; color: var(--primary); }
+    .options-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; width: 100%; }
+    .opt-btn { min-width: 150px; min-height: 130px; padding: 16px; border-radius: 24px; border: 4px solid #cbd5e1; background: #f8fafc; font-size: 3.4rem; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+    .opt-btn span.lbl { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+    .opt-btn.ok { background: #d1fae5; border-color: var(--emerald); }
+    .opt-btn.try { background: #fee2e2; border-color: #ef4444; }
+    @media (prefers-reduced-motion: no-preference) {
+      .prompt-emoji { animation: gentleFloat 2.4s ease-in-out infinite; }
+      @keyframes gentleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a href="../index.html" class="btn-back"><span aria-hidden="true">🏠</span><span>Volver a la Agenda</span></a>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="star-pill" aria-live="polite">⭐ <span id="stars">0</span> / 6</div>
+        <button type="button" id="btn-voice" class="btn-voice" aria-label="Escuchar pregunta">🔊</button>
+      </div>
+    </header>
+    <section id="stage" class="stage"></section>
+  </main>
+  <script>
+    const CHALLENGES = [
+      { icon: '🔴', q: 'Touch the color RED.', opts: [{ e: '🍎', t: 'Red', ok: true }, { e: '🍌', t: 'Yellow', ok: false }] },
+      { icon: '🔵', q: 'Touch the color BLUE.', opts: [{ e: '🐳', t: 'Blue', ok: true }, { e: '🐸', t: 'Green', ok: false }] },
+      { icon: '🟡', q: 'Touch the color YELLOW.', opts: [{ e: '⭐', t: 'Yellow', ok: true }, { e: '🍇', t: 'Purple', ok: false }] },
+      { icon: '🐶', q: 'Touch the DOG.', opts: [{ e: '🐶', t: 'Dog', ok: true }, { e: '🐱', t: 'Cat', ok: false }] },
+      { icon: '🐱', q: 'Touch the CAT.', opts: [{ e: '🐱', t: 'Cat', ok: true }, { e: '🐮', t: 'Cow', ok: false }] },
+      { icon: '👋', q: 'Say HELLO with Rumi!', opts: [{ e: '👋', t: 'Hello!', ok: true }, { e: '😴', t: 'Sleep', ok: false }] }
+    ];
+    let idx = 0;
+    function speak(t) { if ('speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-PE'; u.rate = 0.92; u.pitch = 1.18; speechSynthesis.speak(u); } }
+    function tone(ok) { try { const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(); const g = c.createGain(); o.type = 'triangle'; o.frequency.value = ok ? 660 : 280; g.gain.setValueAtTime(0.14, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); } catch (_) {} }
+    function render() {
+      const stage = document.getElementById('stage');
+      if (idx >= CHALLENGES.length) {
+        stage.innerHTML = `<div class="prompt-emoji">🎉🎨⭐</div><h1 class="prompt-title">Great job Arelice! You finished English!</h1><a href="../index.html" class="btn-back" style="background:#7c3aed;">🏠 Volver a la Agenda</a>`;
+        speak('Great job Arelice! Completaste Inglés.');
+        return;
+      }
+      const ch = CHALLENGES[idx];
+      stage.innerHTML = `<div class="prompt-emoji" aria-hidden="true">${ch.icon}</div><h1 class="prompt-title">${ch.q}</h1><div class="options-grid"></div>`;
+      const grid = stage.querySelector('.options-grid');
+      ch.opts.forEach((o) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'opt-btn';
+        b.innerHTML = `<span aria-hidden="true">${o.e}</span><span class="lbl">${o.t}</span>`;
+        b.addEventListener('click', () => {
+          if (o.ok) { b.classList.add('ok'); tone(true); navigator.vibrate?.(40); idx++; document.getElementById('stars').textContent = idx; speak('Very good Arelice!'); setTimeout(render, 850); }
+          else { b.classList.add('try'); tone(false); speak('Try again!'); }
+        });
+        grid.appendChild(b);
+      });
+      speak(ch.q);
+    }
+    document.getElementById('btn-voice').addEventListener('click', () => { if (idx < CHALLENGES.length) speak(CHALLENGES[idx].q); });
+    render();
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}));
+  </script>
+</body>
+</html>

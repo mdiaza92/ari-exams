@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7c3aed">
+  <title>Matemática - Arelice 3 Años</title>
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c3aed'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --violet: #7c3aed;
+      --violet-dark: #5b21b6;
+      --pink: #ec4899;
+      --amber: #f59e0b;
+      --sky: #0284c7;
+      --emerald: #10b981;
+      --bg: #f3e8ff;
+      --text: #1e1b4b;
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #f3e8ff 0%, #fce7f3 55%, #e0f2fe 100%);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-wrap: break-word;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: #ffffff;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      border: 4px solid #ddd6fe;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.14);
+    }
+
+    .btn-back {
+      min-width: 80px;
+      min-height: 80px;
+      padding: 12px 18px;
+      border-radius: 22px;
+      background: var(--sky);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 5px 0 #0369a1;
+    }
+
+    .btn-back:active {
+      transform: translateY(3px);
+    }
+
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .star-pill {
+      min-height: 80px;
+      min-width: 120px;
+      padding: 10px 18px;
+      border-radius: 22px;
+      background: #fef3c7;
+      border: 3px solid var(--amber);
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #92400e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-voice-main {
+      min-width: 84px;
+      min-height: 84px;
+      border-radius: 22px;
+      border: 4px solid #ffffff;
+      background: linear-gradient(135deg, var(--violet), var(--pink));
+      color: #ffffff;
+      font-size: 2.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 0 var(--violet-dark);
+    }
+
+    .btn-voice-main:active {
+      transform: translateY(3px);
+    }
+
+    /* Mission Dock */
+    .mission-dock {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .dock-btn {
+      min-width: 88px;
+      min-height: 84px;
+      padding: 10px 14px;
+      border-radius: 22px;
+      border: 4px solid #ddd6fe;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 5px 0 #cbd5e1;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dock-btn .dock-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .dock-btn.active {
+      background: linear-gradient(135deg, var(--violet), var(--pink));
+      color: #ffffff;
+      border-color: #fde047;
+      box-shadow: 0 5px 0 var(--violet-dark);
+    }
+
+    .dock-btn.done {
+      background: #d1fae5;
+      border-color: var(--emerald);
+      color: #065f46;
+    }
+
+    /* Stage */
+    .stage {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 28px;
+      border: 4px solid #e9d5ff;
+      padding: 20px;
+      box-shadow: 0 12px 28px rgba(30, 27, 75, 0.1);
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .mission-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #f5f3ff;
+      padding: 12px 16px;
+      border-radius: 20px;
+      border: 3px solid #ddd6fe;
+    }
+
+    .mission-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: clamp(1.25rem, 2.8vw, 1.65rem);
+      font-weight: 900;
+      color: var(--violet-dark);
+      margin: 0;
+    }
+
+    .mascot-mini {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mission-panel {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .mission-panel.active {
+      display: flex;
+    }
+
+    /* Mission 1: Gusano */
+    .round-pill {
+      align-self: center;
+      background: var(--amber);
+      color: #1e1b4b;
+      font-weight: 900;
+      font-size: 1.2rem;
+      padding: 8px 20px;
+      border-radius: 999px;
+    }
+
+    .caterpillar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      background: linear-gradient(90deg, #ecfdf5, #eff6ff);
+      border-radius: 24px;
+      border: 3px dashed #34d399;
+    }
+
+    .worm-head {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink), var(--violet));
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      border: 4px solid #fde047;
+      box-shadow: 0 6px 0 var(--violet-dark);
+    }
+
+    .worm-node {
+      min-width: 84px;
+      min-height: 84px;
+      border-radius: 50%;
+      font-size: 2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 4px solid #ffffff;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.16);
+      user-select: none;
+    }
+
+    .worm-node.fixed {
+      background: var(--sky);
+      color: #ffffff;
+    }
+
+    .worm-node.slot {
+      background: #ffffff;
+      border: 4px dashed var(--violet);
+      color: var(--violet);
+      box-shadow: none;
+    }
+
+    .worm-node.slot.filled {
+      background: var(--emerald);
+      border: 4px solid #ffffff;
+      color: #ffffff;
+      box-shadow: 0 6px 0 #047857;
+    }
+
+    .worm-node.slot.drag-over {
+      background: #fef08a;
+      transform: scale(1.06);
+    }
+
+    .chips-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      padding: 14px;
+      background: #fefce8;
+      border-radius: 22px;
+      border: 3px solid #fde047;
+    }
+
+    .num-chip {
+      min-width: 84px;
+      min-height: 84px;
+      border-radius: 22px;
+      background: var(--amber);
+      color: #1e1b4b;
+      border: 4px solid #ffffff;
+      font-size: 2.1rem;
+      font-weight: 900;
+      cursor: grab;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 0 #b45309;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .num-chip.selected {
+      outline: 5px solid var(--violet);
+      background: #fde047;
+    }
+
+    .num-chip.used {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* Mission 2: Sumas Visuales */
+    .sums-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sum-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+      background: #fdf2f8;
+      border: 3px solid #fbcfe8;
+      border-radius: 24px;
+    }
+
+    .fig-group {
+      min-width: 96px;
+      min-height: 84px;
+      padding: 10px 16px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 3px solid #c4b5fd;
+      font-size: 2.4rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 0 #ddd6fe;
+    }
+
+    .fig-group.counted {
+      background: #fef08a;
+      border-color: var(--amber);
+    }
+
+    .sum-op {
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--violet);
+    }
+
+    .btn-pizarra-trigger {
+      min-width: 96px;
+      min-height: 88px;
+      padding: 10px 18px;
+      border-radius: 22px;
+      border: 4px dashed var(--violet);
+      background: #ffffff;
+      color: var(--violet);
+      font-size: 2.2rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-pizarra-trigger.solved {
+      border-style: solid;
+      border-color: #ffffff;
+      background: var(--emerald);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #047857;
+    }
+
+    /* Mission 3: Gráfico de Barras */
+    .bar-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .bar-box {
+      background: #f0f9ff;
+      border: 3px solid #bae6fd;
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mixed-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .count-item {
+      min-width: 82px;
+      min-height: 82px;
+      border-radius: 20px;
+      border: 3px solid #7dd3fc;
+      background: #ffffff;
+      font-size: 2.6rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .count-item.lit {
+      background: #fef08a;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px #fde047;
+    }
+
+    .chart-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      align-items: end;
+    }
+
+    .chart-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cells-stack {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .bar-cell {
+      min-width: 80px;
+      min-height: 46px;
+      width: 100%;
+      border-radius: 14px;
+      border: 3px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .bar-cell.filled-bone { background: var(--amber); border-color: #d97706; }
+    .bar-cell.filled-star { background: var(--pink); border-color: #be185d; }
+    .bar-cell.filled-paw { background: var(--sky); border-color: #0369a1; }
+
+    .col-icon {
+      font-size: 2.2rem;
+    }
+
+    /* Mission 4: Repasar 4 y Stickers */
+    .m4-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .canvas-card {
+      background: #faf5ff;
+      border: 3px solid #d8b4fe;
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .draw-canvas {
+      width: 100%;
+      max-width: 300px;
+      height: 240px;
+      background: #ffffff;
+      border: 4px solid var(--violet);
+      border-radius: 22px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .canvas-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-action {
+      min-width: 84px;
+      min-height: 80px;
+      padding: 10px 16px;
+      border-radius: 20px;
+      border: none;
+      font-size: 1.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-clear { background: #e2e8f0; color: #1e293b; box-shadow: 0 5px 0 #94a3b8; }
+    .btn-confirm { background: var(--emerald); color: #ffffff; box-shadow: 0 5px 0 #047857; }
+    .btn-sticker {
+      min-width: 82px;
+      min-height: 82px;
+      border-radius: 20px;
+      border: 3px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 2.2rem;
+      cursor: pointer;
+    }
+    .btn-sticker.active {
+      border-color: var(--pink);
+      background: #fce7f3;
+      box-shadow: 0 0 0 3px #f472b6;
+    }
+
+    /* Mission 5: Micrófonos y Secuencia 1-4 */
+    .m5-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .mics-box {
+      background: #fdf2f8;
+      border: 3px solid #f9a8d4;
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .mics-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .mic-btn {
+      min-width: 84px;
+      min-height: 84px;
+      border-radius: 22px;
+      border: 3px solid var(--pink);
+      background: #ffffff;
+      font-size: 3rem;
+      cursor: pointer;
+    }
+
+    .seq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .seq-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 10px 14px;
+    }
+
+    .seq-row.done {
+      background: #d1fae5;
+      border-color: var(--emerald);
+    }
+
+    .seq-num {
+      min-width: 80px;
+      min-height: 80px;
+      border-radius: 20px;
+      background: var(--violet);
+      color: #ffffff;
+      font-size: 2.2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-canvas {
+      width: 140px;
+      height: 92px;
+      background: #ffffff;
+      border: 3px dashed var(--violet);
+      border-radius: 18px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Native Modal Pizarra Mágica */
+    dialog:modal {
+      overscroll-behavior: contain;
+      border: 5px solid var(--violet);
+      border-radius: 28px;
+      padding: 20px;
+      max-width: 420px;
+      width: calc(100% - 24px);
+      background: #ffffff;
+      box-shadow: 0 20px 45px rgba(30, 27, 75, 0.35);
+    }
+
+    dialog[open] {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    dialog::backdrop {
+      background: rgba(30, 27, 75, 0.65);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .pizarra-canvas {
+      width: 280px;
+      height: 260px;
+      background: #faf5ff;
+      border: 4px dashed var(--pink);
+      border-radius: 22px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Celebration */
+    .celebration {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding: 24px;
+      background: linear-gradient(135deg, #fef08a 0%, #fbcfe8 50%, #ddd6fe 100%);
+      border-radius: 28px;
+      border: 5px solid var(--amber);
+    }
+
+    .celebration.active {
+      display: flex;
+    }
+
+    .confetti-row {
+      font-size: 3.4rem;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .celebration.active .confetti-row {
+        animation: popBounce 1.4s ease-in-out infinite;
+      }
+      @keyframes popBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a href="../index.html" class="btn-back">
+        <span aria-hidden="true">🏠</span>
+        <span>Volver a la Agenda</span>
+      </a>
+
+      <div class="topbar-center">
+        <div class="mascot-mini" aria-hidden="true">
+          <svg width="56" height="56" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" fill="#fde047" stroke="#7c3aed" stroke-width="4"/>
+            <path d="M24 58 C24 28, 76 28, 76 58 L78 82 L22 82 Z" fill="#6d28d9"/>
+            <circle cx="50" cy="52" r="22" fill="#fed7aa"/>
+            <circle cx="42" cy="52" r="3.5" fill="#1e1b4b"/>
+            <circle cx="58" cy="52" r="3.5" fill="#1e1b4b"/>
+            <path d="M43 61 Q50 67 57 61" fill="none" stroke="#be185d" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <svg width="52" height="52" viewBox="0 0 100 100">
+            <path d="M50 8 L86 22 V52 C86 73 68 88 50 94 C32 88 14 73 14 52 V22 Z" fill="#0284c7" stroke="#fde047" stroke-width="5"/>
+            <ellipse cx="50" cy="60" rx="15" ry="12" fill="#fde047"/>
+            <circle cx="34" cy="42" r="6" fill="#fde047"/>
+            <circle cx="45" cy="34" r="6" fill="#fde047"/>
+            <circle cx="56" cy="34" r="6" fill="#fde047"/>
+            <circle cx="66" cy="42" r="6" fill="#fde047"/>
+          </svg>
+        </div>
+
+        <div class="star-pill" aria-live="polite">
+          <span aria-hidden="true">⭐</span>
+          <span id="star-count">0</span> / 5
+        </div>
+
+        <button type="button" id="btn-voice-main" class="btn-voice-main" aria-label="Escuchar instrucción de la misión">
+          <span aria-hidden="true">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="mission-dock" aria-label="Misiones de Matemática">
+      <button type="button" class="dock-btn active" data-mission="1"><span class="dock-icon" aria-hidden="true">🐛</span><span>1</span></button>
+      <button type="button" class="dock-btn" data-mission="2"><span class="dock-icon" aria-hidden="true">➕</span><span>2</span></button>
+      <button type="button" class="dock-btn" data-mission="3"><span class="dock-icon" aria-hidden="true">📊</span><span>3</span></button>
+      <button type="button" class="dock-btn" data-mission="4"><span class="dock-icon" aria-hidden="true">✏️</span><span>4</span></button>
+      <button type="button" class="dock-btn" data-mission="5"><span class="dock-icon" aria-hidden="true">🎤</span><span>5</span></button>
+    </nav>
+
+    <section class="stage">
+      <!-- MISIÓN 1 -->
+      <div id="mission-1" class="mission-panel active">
+        <div class="mission-header">
+          <h1 class="mission-title">🐛 Gusano Numérico (1 al 10)</h1>
+          <span id="m1-round-badge" class="round-pill">Ronda 1: 1 al 5</span>
+        </div>
+        <div id="caterpillar" class="caterpillar" aria-label="Gusano de números"></div>
+        <div id="chips-tray" class="chips-tray" aria-label="Fichas de números"></div>
+      </div>
+
+      <!-- MISIÓN 2 -->
+      <div id="mission-2" class="mission-panel">
+        <div class="mission-header">
+          <h1 class="mission-title">➕ Sumas Mágicas con Pizarra</h1>
+        </div>
+        <div id="sums-list" class="sums-list"></div>
+      </div>
+
+      <!-- MISIÓN 3 -->
+      <div id="mission-3" class="mission-panel">
+        <div class="mission-header">
+          <h1 class="mission-title">📊 Gráfico de Barras</h1>
+        </div>
+        <div class="bar-layout">
+          <div class="bar-box">
+            <div id="mixed-items" class="mixed-items"></div>
+          </div>
+          <div class="bar-box">
+            <div id="chart-cols" class="chart-cols"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MISIÓN 4 -->
+      <div id="mission-4" class="mission-panel">
+        <div class="mission-header">
+          <h1 class="mission-title">✏️ Repasar el 4 y Dibujar</h1>
+        </div>
+        <div class="m4-grid">
+          <div class="canvas-card">
+            <canvas id="m4-trace-canvas" class="draw-canvas" width="300" height="240" aria-label="Pizarra para repasar el número cuatro"></canvas>
+            <div class="canvas-actions">
+              <button type="button" id="m4-trace-clear" class="btn-action btn-clear" aria-label="Borrar trazo">🔄</button>
+              <button type="button" id="m4-trace-ok" class="btn-action btn-confirm" aria-label="Confirmar trazo del cuatro">✅</button>
+            </div>
+          </div>
+          <div class="canvas-card">
+            <div class="canvas-actions">
+              <button type="button" class="btn-sticker active" data-sticker="⭐" aria-label="Sticker estrella">⭐</button>
+              <button type="button" class="btn-sticker" data-sticker="🐾" aria-label="Sticker huellita">🐾</button>
+              <button type="button" class="btn-sticker" data-sticker="💖" aria-label="Sticker corazón">💖</button>
+            </div>
+            <canvas id="m4-sticker-canvas" class="draw-canvas" width="300" height="240" aria-label="Lienzo para estampar cuatro figuras"></canvas>
+            <div class="star-pill" id="m4-sticker-count">0 / 4</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MISIÓN 5 -->
+      <div id="mission-5" class="mission-panel">
+        <div class="mission-header">
+          <h1 class="mission-title">🎤 Contar Micrófonos y Trazar</h1>
+        </div>
+        <div class="m5-grid">
+          <div class="mics-box">
+            <div class="mics-row">
+              <button type="button" class="mic-btn" data-say="Uno">🎤</button>
+              <button type="button" class="mic-btn" data-say="Dos">🎤</button>
+              <button type="button" class="mic-btn" data-say="Tres">🎤</button>
+            </div>
+            <button type="button" id="m5-count-voice" class="btn-action btn-confirm" aria-label="Contar micrófonos">🔊 1-2-3</button>
+          </div>
+          <div id="seq-list" class="seq-list"></div>
+        </div>
+      </div>
+
+      <!-- CELEBRACIÓN FINAL -->
+      <div id="celebration" class="celebration">
+        <div class="confetti-row" aria-hidden="true">🎉 ⭐ 👑 🐾 💖</div>
+        <h2 style="font-size:2rem; margin:0; color:#5b21b6;">¡Bravo Arelice! ¡Campeona!</h2>
+        <p style="font-size:1.25rem; font-weight:800; margin:0;">Rumi y Paw Patrol están muy orgullosos de ti.</p>
+        <a href="../index.html" class="btn-back" style="background:#7c3aed; box-shadow:0 5px 0 #5b21b6;">
+          <span aria-hidden="true">🏠</span>
+          <span>Volver a la Agenda</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Pizarra Mágica Nativo -->
+  <dialog id="pizarra-modal" aria-labelledby="pizarra-title" closedby="any">
+    <h1 id="pizarra-title" style="margin:0; font-size:1.5rem; color:#5b21b6;">🖍️ Pizarra Mágica</h1>
+    <canvas id="pizarra-canvas" class="pizarra-canvas" width="280" height="260" aria-label="Pizarra mágica para trazar número"></canvas>
+    <div class="canvas-actions">
+      <button type="button" id="pizarra-clear" class="btn-action btn-clear" aria-label="Borrar pizarra">🔄</button>
+      <button type="button" id="pizarra-confirm" class="btn-action btn-confirm" aria-label="Confirmar número trazado">✅</button>
+    </div>
+  </dialog>
+
+  <script>
+    const NUM_WORDS = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-PE';
+      u.rate = 0.92;
+      u.pitch = 1.18;
+      window.speechSynthesis.speak(u);
+    }
+
+    function playTone(type) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const notes = type === 'win' ? [523, 659, 784, 1046] : type === 'warn' ? [330, 260] : [587, 740];
+        notes.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type === 'warn' ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.09);
+          gain.gain.setValueAtTime(0.14, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.24);
+        });
+      } catch (_) {}
+    }
+
+    const completedMissions = new Set();
+    let currentMission = 1;
+
+    const MISSION_PROMPTS = {
+      1: 'Misión uno: el gusano numérico. Toca o arrastra los números que faltan del uno al diez.',
+      2: 'Misión dos: sumas mágicas. Toca las figuras para contarlas y luego traza el resultado en la pizarra.',
+      3: 'Misión tres: gráfico de barras. Cuenta los dibujos, pinta los casilleros y escribe cuántos hay.',
+      4: 'Misión cuatro: repasa el número cuatro con tu dedo y estampa cuatro figuras.',
+      5: 'Misión cinco: cuenta los micrófonos de Rumi y traza del uno al tres. No traces el cuatro.'
+    };
+
+    function markMissionDone(num) {
+      if (!completedMissions.has(num)) {
+        completedMissions.add(num);
+        document.getElementById('star-count').textContent = completedMissions.size;
+        const btn = document.querySelector(`.dock-btn[data-mission="${num}"]`);
+        if (btn) btn.classList.add('done');
+        playTone('win');
+        navigator.vibrate?.([60, 40, 80]);
+      }
+      if (completedMissions.size === 5) {
+        document.querySelectorAll('.mission-panel').forEach((p) => p.classList.remove('active'));
+        document.getElementById('celebration').classList.add('active');
+        speak('¡Bravo Arelice! ¡Completaste todas las misiones de Matemática!');
+      }
+    }
+
+    function switchMission(num) {
+      currentMission = num;
+      document.getElementById('celebration').classList.remove('active');
+      document.querySelectorAll('.mission-panel').forEach((p) => p.classList.remove('active'));
+      document.getElementById(`mission-${num}`).classList.add('active');
+      document.querySelectorAll('.dock-btn').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.mission) === num);
+      });
+      speak(MISSION_PROMPTS[num]);
+    }
+
+    document.querySelectorAll('.dock-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchMission(Number(btn.dataset.mission)));
+    });
+
+    document.getElementById('btn-voice-main').addEventListener('click', () => {
+      playTone('tap');
+      speak(MISSION_PROMPTS[currentMission]);
+    });
+
+    /* ============ MISIÓN 1: GUSANO NUMÉRICO ============ */
+    let m1Round = 1;
+    let selectedChip = null;
+    const roundsData = {
+      1: {
+        seq: [1, 2, 3, 4, 5],
+        missing: [2, 4]
+      },
+      2: {
+        seq: [6, 7, 8, 9, 10],
+        missing: [7, 9, 10]
+      }
+    };
+    let m1Filled = {};
+
+    function renderMission1() {
+      const data = roundsData[m1Round];
+      m1Filled = {};
+      selectedChip = null;
+      document.getElementById('m1-round-badge').textContent = m1Round === 1 ? 'Ronda 1: 1 al 5' : 'Ronda 2: 6 al 10';
+
+      const cat = document.getElementById('caterpillar');
+      cat.innerHTML = '<div class="worm-head" aria-hidden="true">👑<span>😊</span></div>';
+
+      data.seq.forEach((n) => {
+        const isMissing = data.missing.includes(n);
+        const node = document.createElement('button');
+        node.type = 'button';
+        node.className = `worm-node ${isMissing ? 'slot' : 'fixed'}`;
+        node.dataset.expected = n;
+        node.textContent = isMissing ? '?' : String(n);
+        node.setAttribute('aria-label', isMissing ? `Espacio para número ${n}` : `Número ${n}`);
+
+        node.addEventListener('click', () => {
+          if (!isMissing || node.classList.contains('filled')) {
+            speak(NUM_WORDS[n]);
+            playTone('tap');
+            return;
+          }
+          if (selectedChip !== null) {
+            placeWormNumber(node, selectedChip);
+          } else {
+            speak('Toca primero una ficha amarilla.');
+          }
+        });
+
+        node.addEventListener('dragover', (e) => {
+          if (isMissing && !node.classList.contains('filled')) {
+            e.preventDefault();
+            node.classList.add('drag-over');
+          }
+        });
+        node.addEventListener('dragleave', () => node.classList.remove('drag-over'));
+        node.addEventListener('drop', (e) => {
+          e.preventDefault();
+          node.classList.remove('drag-over');
+          const val = Number(e.dataTransfer.getData('text/plain'));
+          if (val) placeWormNumber(node, val);
+        });
+
+        cat.appendChild(node);
+      });
+
+      const tray = document.getElementById('chips-tray');
+      tray.innerHTML = '';
+      const shuffled = [...data.missing].reverse();
+      shuffled.forEach((n) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'num-chip';
+        chip.draggable = true;
+        chip.dataset.val = n;
+        chip.textContent = String(n);
+        chip.setAttribute('aria-label', `Ficha ${n}`);
+
+        chip.addEventListener('click', () => {
+          speak(NUM_WORDS[n]);
+          playTone('tap');
+          selectedChip = n;
+          tray.querySelectorAll('.num-chip').forEach((c) => c.classList.remove('selected'));
+          chip.classList.add('selected');
+        });
+
+        chip.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', String(n));
+          speak(NUM_WORDS[n]);
+        });
+
+        tray.appendChild(chip);
+      });
+    }
+
+    function placeWormNumber(slot, val) {
+      const expected = Number(slot.dataset.expected);
+      if (val === expected) {
+        slot.textContent = String(val);
+        slot.classList.add('filled');
+        m1Filled[expected] = true;
+        const chip = document.querySelector(`.num-chip[data-val="${val}"]`);
+        if (chip) chip.classList.add('used');
+        selectedChip = null;
+        playTone('tap');
+        navigator.vibrate?.(35);
+        speak(`¡Muy bien! ${NUM_WORDS[val]}`);
+
+        const totalMissing = roundsData[m1Round].missing.length;
+        if (Object.keys(m1Filled).length === totalMissing) {
+          if (m1Round === 1) {
+            setTimeout(() => {
+              m1Round = 2;
+              renderMission1();
+              speak('¡Excelente! Ahora la ronda dos, del seis al diez.');
+            }, 900);
+          } else {
+            markMissionDone(1);
+            speak('¡Completaste el gusano hasta el diez!');
+          }
+        }
+      } else {
+        playTone('warn');
+        navigator.vibrate?.([30, 30]);
+        speak('Intenta en otro lugarcito.');
+      }
+    }
+
+    /* ============ MODAL PIZARRA MÁGICA COMPARTIDO ============ */
+    const pizarraModal = document.getElementById('pizarra-modal');
+    const pizarraCanvas = document.getElementById('pizarra-canvas');
+    const pCtx = pizarraCanvas.getContext('2d');
+    let pizarraDrawn = false;
+    let pizarraCallback = null;
+    let pizarraTargetNum = 3;
+
+    function drawDottedGuide(ctx, w, h, text, fontSize = 190) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.font = `900 ${fontSize}px "Segoe UI", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.setLineDash([8, 8]);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#c4b5fd';
+      ctx.strokeText(String(text), w / 2, h / 2 + 6);
+      ctx.restore();
+    }
+
+    function attachDrawing(canvas, onStroke) {
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      function getPos(e) {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) * (canvas.width / r.width),
+          y: (e.clientY - r.top) * (canvas.height / r.height)
+        };
+      }
+      canvas.addEventListener('pointerdown', (e) => {
+        drawing = true;
+        try { canvas.setPointerCapture?.(e.pointerId); } catch (_) {}
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        onStroke?.();
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        onStroke?.();
+      });
+      const stop = () => { drawing = false; };
+      canvas.addEventListener('pointerup', stop);
+      canvas.addEventListener('pointercancel', stop);
+    }
+
+    attachDrawing(pizarraCanvas, () => { pizarraDrawn = true; });
+
+    function openPizarra(targetNum, onConfirm) {
+      pizarraTargetNum = targetNum;
+      pizarraCallback = onConfirm;
+      pizarraDrawn = false;
+      document.getElementById('pizarra-title').textContent = `🖍️ Traza el ${targetNum}`;
+      drawDottedGuide(pCtx, pizarraCanvas.width, pizarraCanvas.height, targetNum, 185);
+      pizarraModal.showModal();
+      speak(`Traza el número ${NUM_WORDS[targetNum]} con tu dedito.`);
+    }
+
+    document.getElementById('pizarra-clear').addEventListener('click', () => {
+      pizarraDrawn = false;
+      drawDottedGuide(pCtx, pizarraCanvas.width, pizarraCanvas.height, pizarraTargetNum, 185);
+      playTone('tap');
+    });
+
+    document.getElementById('pizarra-confirm').addEventListener('click', () => {
+      if (!pizarraDrawn) {
+        playTone('warn');
+        speak(`Traza el número ${NUM_WORDS[pizarraTargetNum]} con tu dedito primero.`);
+        return;
+      }
+      playTone('win');
+      navigator.vibrate?.(45);
+      pizarraModal.close();
+      if (pizarraCallback) pizarraCallback(pizarraTargetNum);
+    });
+
+    /* ============ MISIÓN 2: SUMAS VISUALES ============ */
+    const sumsData = [
+      { id: 0, a: '⭐', b: '⭐⭐', total: 3 },
+      { id: 1, a: '🐾🐾', b: '🐾🐾', total: 4 },
+      { id: 2, a: '🎤🎤🎤', b: '🎤🎤', total: 5 }
+    ];
+    const sumsSolved = new Set();
+
+    function renderMission2() {
+      const list = document.getElementById('sums-list');
+      list.innerHTML = '';
+      sumsData.forEach((row) => {
+        const el = document.createElement('div');
+        el.className = 'sum-row';
+
+        const countA = [...row.a].length;
+        const countB = [...row.b].length;
+
+        const btnA = document.createElement('button');
+        btnA.type = 'button';
+        btnA.className = 'fig-group';
+        btnA.textContent = row.a;
+        btnA.setAttribute('aria-label', `${countA} figuras`);
+        btnA.addEventListener('click', () => {
+          btnA.classList.add('counted');
+          playTone('tap');
+          speak(NUM_WORDS[countA]);
+        });
+
+        const plus = document.createElement('span');
+        plus.className = 'sum-op';
+        plus.textContent = '+';
+
+        const btnB = document.createElement('button');
+        btnB.type = 'button';
+        btnB.className = 'fig-group';
+        btnB.textContent = row.b;
+        btnB.setAttribute('aria-label', `${countB} figuras`);
+        btnB.addEventListener('click', () => {
+          btnB.classList.add('counted');
+          playTone('tap');
+          speak(NUM_WORDS[countB]);
+        });
+
+        const eq = document.createElement('span');
+        eq.className = 'sum-op';
+        eq.textContent = '=';
+
+        const ansBtn = document.createElement('button');
+        ansBtn.type = 'button';
+        ansBtn.className = 'btn-pizarra-trigger';
+        ansBtn.id = `sum-ans-${row.id}`;
+        ansBtn.textContent = '🖍️';
+        ansBtn.setAttribute('aria-label', `Abrir pizarra para responder suma ${row.id + 1}`);
+        ansBtn.addEventListener('click', () => {
+          openPizarra(row.total, (num) => {
+            ansBtn.textContent = String(num);
+            ansBtn.classList.add('solved');
+            sumsSolved.add(row.id);
+            speak(`¡Genial! ${NUM_WORDS[countA]} más ${NUM_WORDS[countB]} es ${NUM_WORDS[num]}`);
+            if (sumsSolved.size === sumsData.length) markMissionDone(2);
+          });
+        });
+
+        el.append(btnA, plus, btnB, eq, ansBtn);
+        list.appendChild(el);
+      });
+    }
+
+    /* ============ MISIÓN 3: GRÁFICO DE BARRAS ============ */
+    const barTargets = [
+      { key: 'bone', icon: '🦴', label: 'huesito', count: 3, fillClass: 'filled-bone' },
+      { key: 'star', icon: '⭐', label: 'estrella', count: 5, fillClass: 'filled-star' },
+      { key: 'paw', icon: '🐾', label: 'huellita', count: 2, fillClass: 'filled-paw' }
+    ];
+    const barCounts = { bone: 0, star: 0, paw: 0 };
+    const barSolved = new Set();
+
+    function renderMission3() {
+      const mixed = document.getElementById('mixed-items');
+      mixed.innerHTML = '';
+      const pool = ['🦴', '⭐', '🐾', '⭐', '🦴', '⭐', '🐾', '⭐', '🦴', '⭐'];
+      pool.forEach((icon, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'count-item';
+        b.textContent = icon;
+        b.setAttribute('aria-label', `Contar dibujo ${idx + 1}`);
+        b.addEventListener('click', () => {
+          b.classList.toggle('lit');
+          playTone('tap');
+          const litCount = mixed.querySelectorAll(`.count-item.lit`).length;
+          speak(NUM_WORDS[litCount] || String(litCount));
+        });
+        mixed.appendChild(b);
+      });
+
+      const cols = document.getElementById('chart-cols');
+      cols.innerHTML = '';
+      barTargets.forEach((col) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'chart-col';
+
+        const stack = document.createElement('div');
+        stack.className = 'cells-stack';
+        for (let i = 1; i <= 5; i++) {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'bar-cell';
+          cell.setAttribute('aria-label', `Casillero ${i} de ${col.label}`);
+          cell.addEventListener('click', () => {
+            barCounts[col.key] = i;
+            stack.querySelectorAll('.bar-cell').forEach((c, idx) => {
+              c.classList.toggle(col.fillClass, idx < i);
+            });
+            playTone('tap');
+            speak(NUM_WORDS[i]);
+          });
+          stack.appendChild(cell);
+        }
+
+        const iconLabel = document.createElement('div');
+        iconLabel.className = 'col-icon';
+        iconLabel.textContent = col.icon;
+
+        const ansBtn = document.createElement('button');
+        ansBtn.type = 'button';
+        ansBtn.className = 'btn-pizarra-trigger';
+        ansBtn.textContent = '🖍️';
+        ansBtn.setAttribute('aria-label', `Escribir cantidad de ${col.label}`);
+        ansBtn.addEventListener('click', () => {
+          openPizarra(col.count, (num) => {
+            ansBtn.textContent = String(num);
+            ansBtn.classList.add('solved');
+            barSolved.add(col.key);
+            if (barSolved.size === barTargets.length) markMissionDone(3);
+          });
+        });
+
+        wrap.append(stack, iconLabel, ansBtn);
+        cols.appendChild(wrap);
+      });
+    }
+
+    /* ============ MISIÓN 4: REPASAR 4 Y STICKERS ============ */
+    const m4TraceCanvas = document.getElementById('m4-trace-canvas');
+    const m4TraceCtx = m4TraceCanvas.getContext('2d');
+    let m4TraceDrawn = false;
+    let m4TraceOk = false;
+    let m4StickerCount = 0;
+    let activeSticker = '⭐';
+
+    drawDottedGuide(m4TraceCtx, m4TraceCanvas.width, m4TraceCanvas.height, '4', 175);
+    attachDrawing(m4TraceCanvas, () => { m4TraceDrawn = true; });
+
+    document.getElementById('m4-trace-clear').addEventListener('click', () => {
+      m4TraceDrawn = false;
+      drawDottedGuide(m4TraceCtx, m4TraceCanvas.width, m4TraceCanvas.height, '4', 175);
+      playTone('tap');
+    });
+
+    document.getElementById('m4-trace-ok').addEventListener('click', () => {
+      if (!m4TraceDrawn) {
+        playTone('warn');
+        speak('Repasa el número cuatro con tu dedito primero.');
+        return;
+      }
+      m4TraceOk = true;
+      playTone('win');
+      speak('¡Qué lindo cuatro! Ahora estampa cuatro figuras.');
+      if (m4TraceOk && m4StickerCount >= 4) markMissionDone(4);
+    });
+
+    document.querySelectorAll('.btn-sticker').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeSticker = btn.dataset.sticker;
+        document.querySelectorAll('.btn-sticker').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        playTone('tap');
+      });
+    });
+
+    const m4StickerCanvas = document.getElementById('m4-sticker-canvas');
+    const m4StickerCtx = m4StickerCanvas.getContext('2d');
+    m4StickerCanvas.addEventListener('pointerdown', (e) => {
+      if (m4StickerCount >= 4) {
+        speak('¡Ya dibujaste cuatro figuras!');
+        return;
+      }
+      const r = m4StickerCanvas.getBoundingClientRect();
+      const x = (e.clientX - r.left) * (m4StickerCanvas.width / r.width);
+      const y = (e.clientY - r.top) * (m4StickerCanvas.height / r.height);
+      m4StickerCtx.font = '48px "Segoe UI Emoji", sans-serif';
+      m4StickerCtx.textAlign = 'center';
+      m4StickerCtx.textBaseline = 'middle';
+      m4StickerCtx.fillText(activeSticker, x, y);
+      m4StickerCount++;
+      document.getElementById('m4-sticker-count').textContent = `${m4StickerCount} / 4`;
+      playTone('tap');
+      navigator.vibrate?.(35);
+      speak(NUM_WORDS[m4StickerCount]);
+      if (m4TraceOk && m4StickerCount >= 4) markMissionDone(4);
+    });
+
+    /* ============ MISIÓN 5: MICRÓFONOS Y TRAZO 1-3 (NO 4) ============ */
+    const m5Traced = new Set();
+
+    document.querySelectorAll('.mic-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        playTone('tap');
+        speak(b.dataset.say);
+      });
+    });
+
+    document.getElementById('m5-count-voice').addEventListener('click', () => {
+      playTone('tap');
+      speak('Uno, dos, tres micrófonos de Rumi.');
+    });
+
+    function renderMission5() {
+      const list = document.getElementById('seq-list');
+      list.innerHTML = '';
+      [1, 2, 3, 4].forEach((n) => {
+        const row = document.createElement('div');
+        row.className = 'seq-row';
+        row.id = `seq-row-${n}`;
+
+        const numBox = document.createElement('div');
+        numBox.className = 'seq-num';
+        numBox.textContent = String(n);
+
+        const c = document.createElement('canvas');
+        c.className = 'mini-canvas';
+        c.width = 140;
+        c.height = 92;
+        c.setAttribute('aria-label', `Trazar número ${n}`);
+        const ctx = c.getContext('2d');
+        drawDottedGuide(ctx, 140, 92, String(n), 68);
+
+        let alertedFour = false;
+        attachDrawing(c, () => {
+          if (n === 4) {
+            if (!alertedFour) {
+              alertedFour = true;
+              playTone('warn');
+              navigator.vibrate?.([40, 40]);
+              speak('¡Uy! Solo hay tres micrófonos de Rumi. No traces el cuatro.');
+              setTimeout(() => {
+                drawDottedGuide(ctx, 140, 92, '4', 68);
+                alertedFour = false;
+              }, 600);
+            }
+            return;
+          }
+          if (!m5Traced.has(n)) {
+            m5Traced.add(n);
+            row.classList.add('done');
+            playTone('tap');
+            speak(NUM_WORDS[n]);
+            if (m5Traced.size === 3) markMissionDone(5);
+          }
+        });
+
+        row.append(numBox, c);
+        list.appendChild(row);
+      });
+    }
+
+    renderMission1();
+    renderMission2();
+    renderMission3();
+    renderMission5();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
