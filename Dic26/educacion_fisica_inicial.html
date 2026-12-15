@@ -26,13 +26,17 @@
     @media (prefers-reduced-motion: no-preference) {
       .prompt-emoji { animation: gentleFloat 2.2s ease-in-out infinite; }
       @keyframes gentleFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-      .hint-glow { animation: hintPulse 0.9s ease-in-out 2; }
+      .hint-glow, .hint-pulse { animation: hintPulse 0.9s ease-in-out 2; }
       @keyframes hintPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } 50% { box-shadow: 0 0 0 8px rgba(245,158,11,0.55); } }
     }
-    @media (prefers-reduced-motion: reduce) { .hint-glow { outline: 5px solid #f59e0b; } }
+    @media (prefers-reduced-motion: reduce) { .hint-glow, .hint-pulse { outline: 5px solid #f59e0b; } }
+    #start-overlay { position:fixed; inset:0; z-index:9500; background:rgba(30,27,75,0.86); display:flex; align-items:center; justify-content:center; padding:20px; }
+    #start-overlay.hidden { display:none; }
+    #btn-start-play { min-width:260px; min-height:110px; padding:20px 30px; border-radius:28px; border:5px solid #fde047; background:linear-gradient(135deg,#7c3aed,#ec4899); color:#fff; font-size:1.5rem; font-weight:900; cursor:pointer; }
   </style>
 </head>
 <body>
+  <div id="start-overlay"><button type="button" id="btn-start-play">▶️ ¡JUGAR CON RUMI Y PAW PATROL!</button></div>
   <main class="app">
     <header class="topbar">
       <a href="../index.html" class="btn-back"><span aria-hidden="true">🏠</span><span>Volver a la Agenda</span></a>
@@ -70,7 +74,15 @@
     function loadProgress() { try { const r = localStorage.getItem(STORAGE_KEY); if (!r) return null; const p = JSON.parse(r); if (!p || Date.now() >= p.expiresAt) { localStorage.removeItem(STORAGE_KEY); return null; } return p.state; } catch (_) { return null; } }
     window.addEventListener('beforeunload', (e) => { if (idx > 0 && !isFinished) { e.preventDefault(); e.returnValue = ''; } });
     document.querySelectorAll('a.btn-back[href="../index.html"]').forEach((l) => l.addEventListener('click', (e) => { if (idx > 0 && !isFinished && !window.confirm('¿Seguro que quieres salir del juego de Arelice?')) e.preventDefault(); }));
-    function speak(t, onDone) { if (!('speechSynthesis' in window)) { if (onDone) setTimeout(onDone, 400); return; } speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-PE'; u.rate = 0.92; u.pitch = 1.18; let d=false; const f=()=>{ if(!d){d=true; if(onDone) onDone();} }; u.onend=f; u.onerror=f; speechSynthesis.speak(u); if(onDone) setTimeout(f, Math.max(1800, Math.min(4500, t.length*55))); }
+    let audioUnlocked = false;
+    function unlockAudioOnFirstGesture() {
+      if (audioUnlocked) return; audioUnlocked = true;
+      try { const c = new (window.AudioContext || window.webkitAudioContext)(); if (c.state === 'suspended') c.resume().catch(() => {}); } catch (_) {}
+      try { if ('speechSynthesis' in window) { speechSynthesis.cancel(); const s = new SpeechSynthesisUtterance(''); s.volume = 0; s.lang = 'es-PE'; speechSynthesis.speak(s); } } catch (_) {}
+    }
+    document.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true, capture: true });
+    document.addEventListener('touchstart', unlockAudioOnFirstGesture, { once: true, capture: true });
+    function speak(t) { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-PE'; u.rate = 0.92; u.pitch = 1.18; speechSynthesis.speak(u); }
     const HINTS = ['¡Tú puedes Arelice! Haz el movimiento y luego toca el botón verde.', 'Cuando estés lista, presiona el botón verde de ¡Lo logré!'];
     const InactivityHintEngine = {
       timerId: null, hintCount: 0, MAX_HINTS: 2, INITIAL_DELAY: 5000, REPEAT_DELAY: 10000, lastHintText: '',
@@ -80,15 +92,21 @@
       onUserActivity() { if (isFinished) { this.stop(); return; } if (this.hintCount < this.MAX_HINTS) this.schedule(this.hintCount === 0 ? this.INITIAL_DELAY : this.REPEAT_DELAY); },
       trigger() {
         if (isFinished || this.hintCount >= this.MAX_HINTS) return;
-        if (window.speechSynthesis?.speaking) { this.schedule(1500); return; }
         const text = HINTS[this.hintCount % HINTS.length];
         this.hintCount++; this.lastHintText = text;
-        const el = document.getElementById('btn-ok'); if (el) { el.classList.add('hint-glow'); setTimeout(() => el.classList.remove('hint-glow'), 2000); }
-        speak(text, () => { if (this.hintCount < this.MAX_HINTS && !isFinished) this.schedule(this.REPEAT_DELAY); });
+        try { speechSynthesis.cancel(); } catch (_) {}
+        setTimeout(() => {
+          if (isFinished) return;
+          tone();
+          const el = document.getElementById('btn-ok'); if (el) { el.classList.remove('hint-pulse'); void el.offsetWidth; el.classList.add('hint-pulse'); setTimeout(() => el.classList.remove('hint-pulse'), 2000); }
+          speak(text);
+          if (this.hintCount < this.MAX_HINTS) this.schedule(this.REPEAT_DELAY);
+        }, 60);
       }
     };
     window.InactivityHintEngine = InactivityHintEngine;
-    ['pointerdown', 'touchstart', 'click'].forEach((e) => document.addEventListener(e, () => InactivityHintEngine.onUserActivity(), { passive: true }));
+    window.triggerInactivityHint = () => InactivityHintEngine.trigger();
+    ['pointerdown', 'touchstart'].forEach((e) => document.addEventListener(e, () => InactivityHintEngine.onUserActivity(), { capture: true, passive: true }));
     function tone() { try { const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(); const g = c.createGain(); o.type = 'triangle'; o.frequency.value = 700; g.gain.setValueAtTime(0.14, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); } catch (_) {} }
     function render() {
       const stage = document.getElementById('stage');
@@ -106,12 +124,13 @@
         speak('¡Qué bien te mueves Arelice!'); setTimeout(render, 850);
       });
       InactivityHintEngine.reset();
-      speak(ch.q, () => InactivityHintEngine.schedule(InactivityHintEngine.INITIAL_DELAY));
+      speak(ch.q);
+      InactivityHintEngine.schedule(InactivityHintEngine.INITIAL_DELAY);
     }
     document.getElementById('btn-voice').addEventListener('click', () => { if (idx < CHALLENGES.length) speak(CHALLENGES[idx].q); });
     const restored = loadProgress();
     if (restored && typeof restored.idx === 'number' && restored.idx < CHALLENGES.length) { idx = restored.idx; document.getElementById('stars').textContent = idx; }
-    render();
+    document.getElementById('btn-start-play').addEventListener('click', () => { unlockAudioOnFirstGesture(); document.getElementById('start-overlay').classList.add('hidden'); render(); });
     if ('serviceWorker' in navigator) {
       let refreshing = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {

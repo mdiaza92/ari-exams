@@ -37,11 +37,12 @@ Reglas obligatorias aplicables automáticamente a cualquier tarea dentro de este
 
 ## 4. Audio, Pistas por Inactividad y Háptica Nativa (Zero External Assets)
 - Narración automática al cargar cada reto y bajo demanda mediante botón gigante `🔊` usando `window.speechSynthesis` (`lang = 'es-PE'`, `rate = 0.92`, `pitch = 1.18`).
-- **Pistas Auditivas por Inactividad (`5s` sin spoiler):**
-  - Implementar `InactivityHintEngine` que inicie una cuenta regresiva de `5000 ms` al finalizar la consigna inicial (`onend` + fallback timeout).
-  - Reiniciar el reloj ante cualquier interacción (`pointerdown`, `touchstart`, `click`, cambio de reto).
-  - Pausar automáticamente si el reto ya fue completado, en la pantalla final o mientras `speechSynthesis.speaking` esté activo.
-  - Anti-spam: esperar `10000 ms` tras la primera pista antes de emitir la segunda, con máximo `2` pistas rotativas por reto y destello visual suave (respetando `prefers-reduced-motion`).
+- **Desbloqueo Obligatorio de Audio/Voz en Primer Toque (`unlockAudioOnFirstGesture`):**
+  - Registrar listener global `{ once: true, capture: true }` para `pointerdown` y `touchstart` en `document` que inicialice/reanude `AudioContext` y ejecute `speechSynthesis.cancel()` + `SpeechSynthesisUtterance('')` (`volume = 0`), acompañado de un botón overlay inicial `▶️ ¡JUGAR CON RUMI Y PAW PATROL!` para garantizar el desbloqueo desde el segundo `0` en Chrome Android WebAPK.
+- **Pistas Auditivas por Inactividad (`5s` independientes de `onend`, sin spoiler):**
+  - **Prohibido depender de `utterance.onend` para iniciar el reloj de 5 segundos en Android.** Iniciar `setTimeout(triggerInactivityHint, 5000)` inmediatamente al cargar cada pregunta/reto y reiniciar con `clearTimeout` + `setTimeout(..., 5000)` en cada `pointerdown`/`touchstart` (`{ capture: true }`).
+  - Dentro de `triggerInactivityHint()`: nunca abortar si `speechSynthesis.speaking` está en `true`; ejecutar `window.speechSynthesis.cancel()`, esperar `60 ms`, reproducir un chime suave con `AudioContext`, iluminar con `.hint-pulse` (respetando `prefers-reduced-motion`) y llamar a `speak(..., { force: true })`.
+  - Anti-spam: esperar `10000 ms` tras la primera pista antes de emitir la segunda, con máximo `2` pistas rotativas por reto.
   - **Cero spoiler:** Prohibido decir el número, opción o respuesta correcta; solo orientar la acción física o el conteo con Rumi y Paw Patrol.
 - Efectos sonoros positivos, de toque y de alerta sintetizados vía `AudioContext` nativo (prohibido depender de archivos `.mp3` o CDNs externos).
 - Retroalimentación háptica con `navigator.vibrate`.

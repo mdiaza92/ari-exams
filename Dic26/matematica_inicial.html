@@ -490,15 +490,32 @@
     @media (prefers-reduced-motion: no-preference) {
       .celebration.active .confetti-row { animation: popBounce 1.4s ease-in-out infinite; }
       @keyframes popBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-      .hint-glow { animation: hintPulse 0.9s ease-in-out 2; }
+      .hint-glow, .hint-pulse { animation: hintPulse 0.9s ease-in-out 2; }
       @keyframes hintPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } 50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.55); } }
     }
     @media (prefers-reduced-motion: reduce) {
-      .hint-glow { outline: 5px solid #f59e0b; }
+      .hint-glow, .hint-pulse { outline: 5px solid #f59e0b; }
+    }
+
+    #start-overlay {
+      position: fixed; inset: 0; z-index: 9500;
+      background: rgba(30, 27, 75, 0.86);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    #start-overlay.hidden { display: none; }
+    #btn-start-play {
+      min-width: 260px; min-height: 110px; padding: 20px 30px;
+      border-radius: 28px; border: 5px solid #fde047;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: #ffffff; font-size: clamp(1.3rem, 3.5vw, 1.9rem); font-weight: 900;
+      cursor: pointer; box-shadow: 0 10px 0 #5b21b6; text-align: center;
     }
   </style>
 </head>
 <body>
+  <div id="start-overlay" role="region" aria-label="Iniciar juego">
+    <button type="button" id="btn-start-play">▶️ ¡JUGAR CON RUMI Y PAW PATROL!</button>
+  </div>
   <main class="app">
     <header class="topbar">
       <a href="../index.html" class="btn-back">
@@ -629,12 +646,38 @@
   <script>
     const NUM_WORDS = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
 
-    function speak(text, onFinished) {
+    let sharedAudioCtx = null;
+    let audioUnlocked = false;
+    function unlockAudioOnFirstGesture() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      try {
+        if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+      } catch (_) {}
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const silent = new SpeechSynthesisUtterance('');
+          silent.volume = 0;
+          silent.lang = 'es-PE';
+          window.speechSynthesis.speak(silent);
+        }
+      } catch (_) {}
+    }
+    document.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true, capture: true });
+    document.addEventListener('touchstart', unlockAudioOnFirstGesture, { once: true, capture: true });
+
+    function speak(text, onFinished, opts = {}) {
       if (!('speechSynthesis' in window)) {
         if (onFinished) setTimeout(onFinished, 400);
         return;
       }
-      window.speechSynthesis.cancel();
+      if (opts.force || window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      } else {
+        window.speechSynthesis.cancel();
+      }
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'es-PE';
       u.rate = 0.92;
@@ -646,8 +689,6 @@
       window.speechSynthesis.speak(u);
       if (onFinished) setTimeout(finish, Math.max(1800, Math.min(4500, text.length * 55)));
     }
-
-    let sharedAudioCtx = null;
     function playTone(type) {
       try {
         if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -818,7 +859,7 @@
     };
 
     const InactivityHintEngine = {
-      timerId: null, hintCount: 0, MAX_HINTS: 2, INITIAL_DELAY: 5000, REPEAT_DELAY: 10000, lastHintText: '',
+      timerId: null, hintCount: 0, MAX_HINTS: 2, INITIAL_DELAY: 5000, REPEAT_DELAY: 10000, lastHintText: '', lastTarget: null,
       stop() { if (this.timerId) { clearTimeout(this.timerId); this.timerId = null; } },
       schedule(delayMs) {
         this.stop();
@@ -832,7 +873,6 @@
       },
       trigger() {
         if (isFinished || completedMissions.has(currentMission) || this.hintCount >= this.MAX_HINTS) return;
-        if (window.speechSynthesis?.speaking) { this.schedule(1500); return; }
         let hintText = '', targetSel = null;
         if (pizarraModal && pizarraModal.open) {
           hintText = 'Elige arriba el número que contaste y luego repásalo con tu dedito.';
@@ -842,18 +882,23 @@
           if (!item) return;
           hintText = item.text; targetSel = item.target;
         }
-        this.hintCount++; this.lastHintText = hintText;
-        if (targetSel) {
-          const el = document.querySelector(targetSel);
-          if (el) { el.classList.remove('hint-glow'); void el.offsetWidth; el.classList.add('hint-glow'); setTimeout(() => el.classList.remove('hint-glow'), 2000); }
-        }
-        speak(hintText, () => {
-          if (this.hintCount < this.MAX_HINTS && !isFinished && !completedMissions.has(currentMission)) this.schedule(this.REPEAT_DELAY);
-        });
+        this.hintCount++; this.lastHintText = hintText; this.lastTarget = targetSel;
+        try { window.speechSynthesis?.cancel(); } catch (_) {}
+        setTimeout(() => {
+          if (isFinished || completedMissions.has(currentMission)) return;
+          playTone('tap');
+          if (targetSel) {
+            const el = document.querySelector(targetSel);
+            if (el) { el.classList.remove('hint-pulse'); void el.offsetWidth; el.classList.add('hint-pulse'); setTimeout(() => el.classList.remove('hint-pulse'), 2000); }
+          }
+          speak(hintText, null, { force: true });
+          if (this.hintCount < this.MAX_HINTS) this.schedule(this.REPEAT_DELAY);
+        }, 60);
       }
     };
     window.InactivityHintEngine = InactivityHintEngine;
-    ['pointerdown', 'touchstart', 'click'].forEach((evt) => document.addEventListener(evt, () => InactivityHintEngine.onUserActivity(), { passive: true }));
+    window.triggerInactivityHint = () => InactivityHintEngine.trigger();
+    ['pointerdown', 'touchstart'].forEach((evt) => document.addEventListener(evt, () => InactivityHintEngine.onUserActivity(), { capture: true, passive: true }));
 
     function markMissionDone(num) {
       if (!completedMissions.has(num)) {
@@ -896,7 +941,8 @@
       document.querySelectorAll('.mission-panel').forEach((p) => p.classList.remove('active'));
       document.getElementById(`mission-${num}`).classList.add('active');
       updateDockState();
-      speak(MISSION_PROMPTS[num], () => InactivityHintEngine.schedule(InactivityHintEngine.INITIAL_DELAY));
+      speak(MISSION_PROMPTS[num], null, { force: true });
+      InactivityHintEngine.schedule(InactivityHintEngine.INITIAL_DELAY);
     }
 
     document.querySelectorAll('.dock-btn').forEach((btn) => {
@@ -1374,7 +1420,15 @@
     renderMission3();
     renderMission4();
     renderMission5();
-    switchMission(currentMission);
+    updateDockState();
+    document.getElementById(`mission-${currentMission}`).classList.add('active');
+
+    document.getElementById('btn-start-play').addEventListener('click', () => {
+      unlockAudioOnFirstGesture();
+      document.getElementById('start-overlay').classList.add('hidden');
+      playTone('tap');
+      switchMission(currentMission);
+    });
 
     document.getElementById('btn-play-again')?.addEventListener('click', () => {
       clearProgress(); isFinished = true; window.location.reload();
