@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ari-exams-cache-v14';
+const CACHE_NAME = 'ari-exams-cache-v15';
 
 const ASSETS = [
   './index.html',
@@ -11,7 +11,6 @@ const ASSETS = [
   './Dic26/matematica_inicial.html',
   './Dic26/ciencia_tecnologia_inicial.html',
   './Dic26/comunicacion_inicial.html',
-  './Dic26/educacion_fisica_inicial.html',
   './Dic26/ingles_inicial.html'
 ];
 

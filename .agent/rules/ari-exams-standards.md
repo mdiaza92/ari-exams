@@ -53,7 +53,9 @@ Reglas obligatorias aplicables automáticamente a cualquier tarea dentro de este
   - `../index.html` (botón `Volver a la Agenda`)
   - `../manifest.json`
   - Registro de `../sw.js` con `{ scope: '../' }`
-- Cada vez que se agregue o modifique un HTML, actualizar `index.html` y añadir el archivo al arreglo `ASSETS` de `sw.js` incrementando `CACHE_NAME`.
+- Cada vez que se agregue, modifique o elimine un HTML, actualizar `index.html` y sincronizar el arreglo `ASSETS` de `sw.js` incrementando `CACHE_NAME` y `version.json`.
+- **Ordenamiento Cronológico con Corte al Mediodía (`12:00 m.` – `America/Lima`):**
+  - En `index.html`, cada tarjeta de día (`data-exam-date="YYYY-MM-DD"`) se evalúa contra las `12:00:00` de su fecha en zona `America/Lima`. Los días ya rendidos se mueven automáticamente al final de la grilla con insignia `"Rendido ✅"` y estilo suavizado, manteniendo los enlaces activos para repaso, mientras que el primer examen pendiente se destaca arriba con `👑 ... • ¡Próximo!`.
 - **Auto-actualización transparente PWA (`standalone`) y Versionamiento Único:**
   - Todo cambio publicado en `ari-exams` debe actualizar simultáneamente `version.json` (`"version": "vXX"`), `CACHE_NAME` en `sw.js` (`'ari-exams-cache-vXX'`), e incluir `./version.json` en `ASSETS` con estrategia **Network-Only** (`fetch(req, { cache: 'no-store' })`) en `sw.js`.
   - Estrategia **Network-First** (`fetch(req, { cache: 'no-store' })`) obligatoria en `sw.js` para navegación y archivos `.html`, y **Stale-While-Revalidate** para iconos PNG y `manifest.json`.

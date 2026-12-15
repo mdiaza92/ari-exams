@@ -152,6 +152,29 @@
       box-shadow: 0 12px 28px rgba(245, 158, 11, 0.25);
     }
 
+    .day-section.completed-day {
+      background: rgba(248, 250, 252, 0.88);
+      border-color: #cbd5e1;
+      opacity: 0.9;
+    }
+
+    .day-section.completed-day .day-badge {
+      background: #64748b;
+    }
+
+    .rendido-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #d1fae5;
+      color: #065f46;
+      border: 2px solid #10b981;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
     .day-header {
       display: flex;
       align-items: center;
@@ -315,12 +338,12 @@
       </div>
     </header>
 
-    <section class="days-grid" aria-label="Evaluaciones de la semana">
+    <section id="days-grid" class="days-grid" aria-label="Evaluaciones de la semana">
       <!-- Lunes 14 -->
-      <article class="day-section">
+      <article class="day-section" data-exam-date="2026-12-14" data-base-label="🌟 Lunes 14 Dic" data-speech-name="el lunes Religión y Personal Social">
         <div class="day-header">
           <span class="day-badge">🌟 Lunes 14 Dic</span>
-          <button type="button" class="btn-day-voice" data-say="Lunes catorce de diciembre. Tenemos juegos de Religión y Personal Social." aria-label="Escuchar juegos del lunes">
+          <button type="button" class="btn-day-voice" data-say="Lunes catorce de diciembre. Juegos de Religión y Personal Social." aria-label="Escuchar juegos del lunes">
             <span aria-hidden="true">🔊</span>
           </button>
         </div>
@@ -342,11 +365,11 @@
         </div>
       </article>
 
-      <!-- Martes 15 (Destacado) -->
-      <article class="day-section featured">
+      <!-- Martes 15 -->
+      <article class="day-section" data-exam-date="2026-12-15" data-base-label="🔢 Martes 15 Dic" data-speech-name="el martes Matemática">
         <div class="day-header">
-          <span class="day-badge">👑 Martes 15 Dic · ¡Hoy!</span>
-          <button type="button" class="btn-day-voice" data-say="Martes quince de diciembre. ¡Es el gran día de Matemática con Rumi y Paw Patrol!" aria-label="Escuchar juego del martes">
+          <span class="day-badge">🔢 Martes 15 Dic</span>
+          <button type="button" class="btn-day-voice" data-say="Martes quince de diciembre. Juego de Matemática con Rumi y Paw Patrol." aria-label="Escuchar juego del martes">
             <span aria-hidden="true">🔊</span>
           </button>
         </div>
@@ -362,10 +385,10 @@
       </article>
 
       <!-- Miércoles 16 -->
-      <article class="day-section">
+      <article class="day-section" data-exam-date="2026-12-16" data-base-label="🌿 Miércoles 16 Dic" data-speech-name="el miércoles Ciencia y Tecnología">
         <div class="day-header">
           <span class="day-badge">🌿 Miércoles 16 Dic</span>
-          <button type="button" class="btn-day-voice" data-say="Miércoles dieciséis de diciembre. Exploramos Ciencia y Tecnología." aria-label="Escuchar juego del miércoles">
+          <button type="button" class="btn-day-voice" data-say="Miércoles dieciséis de diciembre. Exploramos Ciencia y Tecnología: seguridad, desastres, agua, luz y estaciones." aria-label="Escuchar juego del miércoles">
             <span aria-hidden="true">🔊</span>
           </button>
         </div>
@@ -374,17 +397,17 @@
             <span class="course-emoji" aria-hidden="true">🦋</span>
             <div class="course-info">
               <span class="course-title">Ciencia y Tecnología</span>
-              <span class="course-sub">Animales, plantas y sentidos</span>
+              <span class="course-sub">Seguridad, desastres, agua, luz y estaciones</span>
             </div>
           </a>
         </div>
       </article>
 
       <!-- Jueves 17 -->
-      <article class="day-section">
+      <article class="day-section" data-exam-date="2026-12-17" data-base-label="🎤 Jueves 17 Dic" data-speech-name="el jueves Comunicación">
         <div class="day-header">
           <span class="day-badge">🎤 Jueves 17 Dic</span>
-          <button type="button" class="btn-day-voice" data-say="Jueves diecisiete de diciembre. Jugamos en Comunicación y Educación Física." aria-label="Escuchar juegos del jueves">
+          <button type="button" class="btn-day-voice" data-say="Jueves diecisiete de diciembre. Jugamos en Comunicación." aria-label="Escuchar juego del jueves">
             <span aria-hidden="true">🔊</span>
           </button>
         </div>
@@ -396,18 +419,11 @@
               <span class="course-sub">Vocales, cuentos y sonidos</span>
             </div>
           </a>
-          <a href="Dic26/educacion_fisica_inicial.html" class="course-card c-fisica">
-            <span class="course-emoji" aria-hidden="true">🤸‍♀️</span>
-            <div class="course-info">
-              <span class="course-title">Educación Física</span>
-              <span class="course-sub">Saltos, ritmo y movimiento</span>
-            </div>
-          </a>
         </div>
       </article>
 
       <!-- Viernes 18 -->
-      <article class="day-section">
+      <article class="day-section" data-exam-date="2026-12-18" data-base-label="🌈 Viernes 18 Dic" data-speech-name="el viernes Inglés">
         <div class="day-header">
           <span class="day-badge">🌈 Viernes 18 Dic</span>
           <button type="button" class="btn-day-voice" data-say="Viernes dieciocho de diciembre. Cerramos la semana jugando en Inglés." aria-label="Escuchar juego del viernes">
@@ -459,15 +475,88 @@
       window.speechSynthesis.speak(utter);
     }
 
+    let dynamicAgendaSpeech = '¡Hola Arelice! Bienvenida a tu agenda mágica de diciembre con Rumi y Paw Patrol.';
+
+    function getLimaNowString() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'America/Lima',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        }).formatToParts(new Date());
+        const m = {};
+        parts.forEach((p) => { m[p.type] = p.value; });
+        return `${m.year}-${m.month}-${m.day} ${m.hour}:${m.minute}:${m.second}`;
+      } catch (_) {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+    }
+
+    function sortAgendaByLimaNoon() {
+      const grid = document.getElementById('days-grid');
+      if (!grid) return;
+      const nowLima = getLimaNowString();
+      const cards = [...grid.querySelectorAll('.day-section')];
+      const pending = [];
+      const completed = [];
+
+      cards.forEach((card) => {
+        const dateStr = card.dataset.examDate;
+        const isDone = nowLima >= `${dateStr} 12:00:00`;
+        card.classList.remove('featured', 'completed-day');
+        card.querySelector('.rendido-badge')?.remove();
+        const badge = card.querySelector('.day-badge');
+        if (badge) badge.textContent = card.dataset.baseLabel;
+
+        if (isDone) {
+          card.classList.add('completed-day');
+          const rBadge = document.createElement('span');
+          rBadge.className = 'rendido-badge';
+          rBadge.textContent = 'Rendido ✅';
+          badge?.insertAdjacentElement('afterend', rBadge);
+          completed.push(card);
+        } else {
+          pending.push(card);
+        }
+      });
+
+      pending.sort((a, b) => a.dataset.examDate.localeCompare(b.dataset.examDate));
+      completed.sort((a, b) => a.dataset.examDate.localeCompare(b.dataset.examDate));
+
+      if (pending.length > 0) {
+        const nextCard = pending[0];
+        nextCard.classList.add('featured');
+        const badge = nextCard.querySelector('.day-badge');
+        if (badge) {
+          const cleanLabel = nextCard.dataset.baseLabel.replace(/^[^\s]+\s*/, '');
+          badge.textContent = `👑 ${cleanLabel} • ¡Próximo!`;
+        }
+      }
+
+      grid.innerHTML = '';
+      [...pending, ...completed].forEach((c) => grid.appendChild(c));
+
+      const pendingNames = pending.map((c) => c.dataset.speechName);
+      const completedNames = completed.map((c) => c.dataset.speechName);
+      let speech = '¡Hola Arelice! Bienvenida a tu agenda mágica de diciembre con Rumi y Paw Patrol. ';
+      if (pendingNames.length > 0) {
+        speech += `Tu próximo examen es ${pendingNames[0]}. `;
+        if (pendingNames.length > 1) speech += `Luego siguen ${pendingNames.slice(1).join(', ')}. `;
+      }
+      if (completedNames.length > 0) {
+        speech += `Y abajo puedes repasar los que ya rendiste: ${completedNames.join(', ')}.`;
+      }
+      dynamicAgendaSpeech = speech;
+    }
+
+    sortAgendaByLimaNoon();
+
     document.getElementById('btn-narrar-todo').addEventListener('click', () => {
       playChime();
       navigator.vibrate?.(40);
-      speakText(
-        '¡Hola Arelice! Bienvenida a tu agenda mágica de diciembre con Rumi y Paw Patrol. ' +
-        'El lunes tenemos Religión y Personal Social. El martes es el gran juego de Matemática. ' +
-        'El miércoles Ciencia y Tecnología. El jueves Comunicación y Educación Física. ' +
-        'Y el viernes Inglés. ¡Toca la tarjeta que quieras jugar!'
-      );
+      speakText(dynamicAgendaSpeech);
     });
 
     document.querySelectorAll('.btn-day-voice').forEach((btn) => {
